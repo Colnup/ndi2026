@@ -8,15 +8,15 @@ const ARROWS = [
 function paint(key, on) {
   key.dataset.active = on ? "true" : "false";
   key.className = on
-    ? `${key.dataset.cell} flex h-11 w-11 items-center justify-center rounded-md bg-amber-400 text-lg text-zinc-950 shadow-lg shadow-amber-500/40`
-    : `${key.dataset.cell} flex h-11 w-11 items-center justify-center rounded-md border border-zinc-700 bg-zinc-900/80 text-lg text-zinc-500`;
+    ? `${key.dataset.cell} flex h-16 w-16 items-center justify-center rounded-lg bg-amber-400 text-3xl text-zinc-950 shadow-lg shadow-amber-500/40`
+    : `${key.dataset.cell} flex h-16 w-16 items-center justify-center rounded-lg border border-zinc-700 bg-zinc-900/80 text-3xl text-zinc-500`;
 }
 
 export function mountDpad(parent) {
   const element = document.createElement("div");
   element.id = "dpad";
   element.className =
-    "pointer-events-none absolute bottom-5 right-5 grid grid-cols-3 grid-rows-3 gap-1";
+    "pointer-events-none absolute bottom-8 right-8 grid grid-cols-3 grid-rows-2 gap-2";
 
   const keys = {};
   for (const arrow of ARROWS) {

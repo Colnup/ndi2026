@@ -8,9 +8,11 @@ const FOG_B = 48;
 
 function sampleClamp(tex, u, v) {
   if (u < 0 || v < 0 || u >= 1 || v >= 1) return 0;
-  const ui = Math.min(tex.size - 1, Math.floor(u * tex.size));
-  const vi = Math.min(tex.size - 1, Math.floor(v * tex.size));
-  return tex.data[vi * tex.size + ui];
+  const width = tex.width ?? tex.size;
+  const height = tex.height ?? tex.size;
+  const ui = Math.min(width - 1, Math.floor(u * width));
+  const vi = Math.min(height - 1, Math.floor(v * height));
+  return tex.data[vi * width + ui];
 }
 
 function drawBillboard(sprite, view) {

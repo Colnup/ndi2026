@@ -1,0 +1,49 @@
+export function mountPopup(parent) {
+  const element = document.createElement("div");
+  element.id = "popup";
+  element.className = "absolute inset-0 z-20 hidden items-center justify-center bg-zinc-950/80 p-6";
+
+  const card = document.createElement("div");
+  card.className = "w-full max-w-md rounded-lg border border-zinc-700 bg-zinc-900 px-6 py-6 text-center";
+
+  const image = document.createElement("img");
+  image.className = "mx-auto max-h-48 w-auto";
+  image.alt = "";
+  image.draggable = false;
+
+  const title = document.createElement("h2");
+  title.className = "mt-4 text-2xl font-semibold";
+
+  const text = document.createElement("p");
+  text.className = "mt-3 leading-relaxed text-zinc-300";
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className =
+    "mt-6 rounded bg-amber-500 px-4 py-2 text-sm font-semibold text-zinc-950 hover:bg-amber-400";
+  button.textContent = "Fermer";
+
+  card.append(image, title, text, button);
+  element.append(card);
+  parent.append(element);
+
+  return {
+    element,
+    show({ title: nextTitle, text: nextText, image: src }) {
+      title.textContent = nextTitle;
+      text.textContent = nextText;
+      image.src = src ?? "";
+      image.classList.toggle("hidden", !src);
+      element.classList.remove("hidden");
+      element.classList.add("flex");
+    },
+    hide() {
+      element.classList.add("hidden");
+      element.classList.remove("flex");
+      image.removeAttribute("src");
+    },
+    onClose(handler) {
+      button.addEventListener("click", handler);
+    },
+  };
+}

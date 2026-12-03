@@ -1,11 +1,14 @@
+import { loadImageTexture } from "../content/image.js";
 import { loadMap } from "../content/map.js";
 import { loadThings, mobSheet } from "../content/things.js";
 import { createTextures } from "../content/textures.js";
 import { mountDpad } from "../components/dpad.js";
 import { mountMinimap } from "../components/minimap.js";
 import { mountOverlay } from "../components/overlay.js";
+import { mountPopup } from "../components/popup.js";
 import { mountStage } from "../components/stage.js";
 import {
+  aimSprite,
   basis,
   buildWorld,
   clearWall,
@@ -40,7 +43,7 @@ export function mountPlay(root) {
 
   const editHint = document.createElement("p");
   editHint.className = "pointer-events-none absolute left-4 top-44 max-w-56 text-sm text-zinc-500";
-  editHint.textContent = "Clic gauche : briser une planche.";
+  editHint.textContent = "Clic gauche : briser une planche. Clic droit : lire un objet.";
 
   const dpad = mountDpad(stage.element);
   stage.element.append(minimap.canvas, status, editHint);
@@ -48,13 +51,25 @@ export function mountPlay(root) {
 
   const overlay = mountOverlay(stage.element);
   overlay.hide();
+  const popup = mountPopup(stage.element);
   const world = buildWorld(loadMap());
   const textures = createTextures();
   const engine = createEngine(VIEW_W, VIEW_H);
   const sheet = mobSheet();
+  const things = [];
 
   for (const thing of loadThings()) {
-    engine.add(thing.kind === "mob" ? createMob({ ...thing, sheet }) : createSprite(thing));
+    const object = thing.kind === "mob" ? createMob({ ...thing, sheet }) : createSprite(thing);
+    things.push(object);
+    engine.add(object);
+    const src = thing.onRightClick?.image;
+    if (src && thing.image) {
+      loadImageTexture(src)
+        .then((tex) => {
+          textures[thing.image] = tex;
+        })
+        .catch(() => {});
+    }
   }
 
   const input = createInput(stage.canvas);
@@ -73,8 +88,13 @@ export function mountPlay(root) {
     if (!playing) begin();
   });
   stage.canvas.addEventListener("mousedown", (event) => {
-    if (!playing || event.button !== 0) return;
-    editAimed();
+    if (!playing) return;
+    if (event.button === 0) editAimed();
+    if (event.button === 2) readAimed();
+  });
+  popup.onClose(() => {
+    popup.hide();
+    begin();
   });
 
   document.addEventListener("pointerlockchange", () => {
@@ -167,6 +187,16 @@ export function mountPlay(root) {
     world.faces = buildWorld(world).faces;
   }
 
+  function readAimed() {
+    const facing = basis(cam.yaw);
+    const cast = raycastGrid(world.grid, cam.x, cam.z, facing.fx, facing.fz);
+    const item = aimSprite(things, cam, cast?.dist ?? Infinity);
+    if (!item?.onRightClick) return;
+    playing = false;
+    popup.show(item.onRightClick);
+    document.exitPointerLock();
+  }
+
   function markSeen() {
     const x = Math.floor(cam.x);
     const z = Math.floor(cam.z);
@@ -177,6 +207,10 @@ export function mountPlay(root) {
     stage.present(engine.render(world, cam, textures));
     minimap.draw(world, cam, seen);
     dpad.set(input.pad());
+    const facing = basis(cam.yaw);
+    const cast = playing ? raycastGrid(world.grid, cam.x, cam.z, facing.fx, facing.fz) : null;
+    const item = playing ? aimSprite(things, cam, cast?.dist ?? Infinity) : null;
+    stage.setInteract(Boolean(item));
     if (!won) status.textContent = playing ? "Trouve la case dorée" : "En attente";
   }
 }

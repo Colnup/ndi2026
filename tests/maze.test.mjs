@@ -3,6 +3,7 @@ import { loadMap } from "../content/map.js";
 import { createCamera } from "../engine/camera.js";
 import { blocked, move } from "../engine/collision.js";
 import { createMob } from "../engine/objects/mob.js";
+import { aimSprite } from "../engine/objects/aim.js";
 import { createSprite } from "../engine/objects/sprite.js";
 import { pack } from "../engine/render/color.js";
 import { createRenderer, renderFrame } from "../engine/render/frame.js";
@@ -171,5 +172,20 @@ assert.equal(clearWall(map.grid, 2, 2), true);
 assert.equal(map.grid[2][2].solid, false);
 world.faces = buildWorld(world).faces;
 assert.equal(world.faces.some((face) => face.texture === "plank" && face.ax === 2 && face.az === 2), false);
+
+const nyan = createSprite({
+  x: 1.5,
+  z: 4,
+  image: "nyan",
+  width: 0.8,
+  height: 0.6,
+  onRightClick: { title: "Nyan Cat" },
+});
+const blocker = createSprite({ x: 1.5, z: 2.5, image: "barrel", width: 0.8, height: 0.7 });
+const look = createCamera(1.5, 1.5, 0);
+assert.equal(aimSprite([nyan], look, 10), nyan);
+assert.equal(aimSprite([nyan], look, 2), null);
+assert.equal(aimSprite([blocker, nyan], look, 10), null);
+assert.equal(aimSprite([nyan], createCamera(1.5, 1.5, Math.PI / 2), 10), null);
 
 console.log(`ok — ${world.faces.length} faces, départ (${map.start.x},${map.start.z}), sortie (${map.exit.x},${map.exit.z})`);

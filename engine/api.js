@@ -5,6 +5,7 @@ export { move } from "./collision.js";
 export { buildWorld } from "./world.js";
 export { clearWall, raycastGrid } from "./edit.js";
 export { createSprite } from "./objects/sprite.js";
+export { aimSprite } from "./objects/aim.js";
 export { createMob } from "./objects/mob.js";
 
 export function createEngine(width, height) {

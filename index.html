@@ -16,9 +16,29 @@
         image-rendering: crisp-edges;
         cursor: crosshair;
       }
+      img {
+        -webkit-user-drag: none;
+        user-select: none;
+      }
     </style>
+    <script>
+      window.addEventListener(
+        "contextmenu",
+        (event) => {
+          event.preventDefault();
+        },
+        true,
+      );
+      window.addEventListener(
+        "mousedown",
+        (event) => {
+          if (event.button === 2) event.preventDefault();
+        },
+        true,
+      );
+    </script>
   </head>
-  <body class="select-none bg-zinc-950 text-zinc-100 antialiased">
+  <body oncontextmenu="return false" class="select-none bg-zinc-950 text-zinc-100 antialiased">
     <div id="app" class="flex h-full flex-col"></div>
     <script type="module" src="pages/app.js"></script>
   </body>

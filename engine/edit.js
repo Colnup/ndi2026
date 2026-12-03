@@ -28,7 +28,7 @@ export function raycastGrid(grid, x, z, dx, dz, maxDist = 32) {
     if (traveled > maxDist) return null;
     if (mapZ < 0 || mapX < 0 || mapZ >= height || mapX >= width) return ahead ? { ahead, hit: null } : null;
     if (!ahead) ahead = { x: mapX, z: mapZ };
-    if (grid[mapZ][mapX].solid) return { ahead, hit: { x: mapX, z: mapZ } };
+    if (grid[mapZ][mapX].solid) return { ahead, hit: { x: mapX, z: mapZ }, dist: traveled };
   }
   return null;
 }
