@@ -2,13 +2,13 @@ export function mountRegistry() {
   const element = document.createElement("aside");
   element.id = "registry";
   element.className =
-    "pointer-events-none absolute right-4 top-4 w-44 rounded border border-zinc-800 bg-zinc-900/90 px-3 py-2 text-sm";
+    "pointer-events-none absolute right-4 top-4 w-80 rounded border border-zinc-800 bg-zinc-900/90 px-4 py-3 text-lg";
 
   const heading = document.createElement("p");
-  heading.className = "font-semibold text-zinc-100";
+  heading.className = "text-xl font-semibold text-zinc-100";
 
   const list = document.createElement("ul");
-  list.className = "mt-2 space-y-1";
+  list.className = "mt-3 space-y-1.5";
 
   element.append(heading, list);
 

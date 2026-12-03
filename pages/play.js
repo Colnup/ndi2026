@@ -37,14 +37,14 @@ export function mountPlay(root) {
 
   const minimap = mountMinimap();
   minimap.canvas.className =
-    "pointer-events-none absolute left-4 top-4 h-28 w-36 rounded border border-zinc-800 bg-zinc-900";
+    "pointer-events-none absolute left-4 top-4 h-56 w-72 rounded border border-zinc-800 bg-zinc-900";
 
   const status = document.createElement("p");
   status.id = "status";
-  status.className = "pointer-events-none absolute left-4 top-36 text-sm text-zinc-300";
+  status.className = "pointer-events-none absolute left-4 top-64 text-sm text-zinc-300";
 
   const editHint = document.createElement("p");
-  editHint.className = "pointer-events-none absolute left-4 top-44 max-w-56 text-sm text-zinc-500";
+  editHint.className = "pointer-events-none absolute left-4 top-72 max-w-72 text-sm text-zinc-500";
   editHint.textContent =
     "Clic gauche : briser une planche proche. Clic droit : lire un objet proche et le marquer comme vu.";
 

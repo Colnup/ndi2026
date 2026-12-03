@@ -1,8 +1,8 @@
 export function mountMinimap() {
   const canvas = document.createElement("canvas");
   canvas.id = "minimap";
-  canvas.width = 240;
-  canvas.height = 200;
+  canvas.width = 410;
+  canvas.height = 310;
   canvas.className = "w-full rounded border border-zinc-800 bg-zinc-900";
   const ctx = canvas.getContext("2d");
 
