@@ -10,13 +10,11 @@ export function createRenderer(width, height) {
   return {
     width,
     height,
-    pixels,
     buf: new Uint32Array(pixels.buffer),
     image: typeof ImageData !== "undefined" ? new ImageData(pixels, width, height) : null,
     depth: new Float32Array(width),
     colTop: new Int16Array(width),
     colBot: new Int16Array(width),
-    fov,
     focal: width / 2 / Math.tan(fov / 2),
   };
 }
@@ -31,7 +29,7 @@ export function renderFrame(world, cam, textures, renderer, objects) {
 
   for (let i = 0; i < world.faces.length; i++) {
     const projected = projectFace(world.faces[i], cam, renderer);
-    if (projected) rasterWall(projected, renderer, textures, renderer);
+    if (projected) rasterWall(projected, textures, renderer);
   }
   drawCeilingAndFloor(world, cam, textures, renderer);
   rasterSprites(objects, cam, textures, renderer);

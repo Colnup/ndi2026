@@ -28,7 +28,6 @@ export function mountPopup(parent) {
   parent.append(element);
 
   return {
-    element,
     show({ title: nextTitle, text: nextText, image: src }) {
       title.textContent = nextTitle;
       text.textContent = nextText;

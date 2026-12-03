@@ -33,11 +33,8 @@ export function mountPlay(root) {
   root.classList.add("relative", "h-full");
 
   const stage = mountStage({ width: VIEW_W, height: VIEW_H });
-  stage.element.className = "absolute inset-0 bg-black";
 
   const minimap = mountMinimap();
-  minimap.canvas.className =
-    "pointer-events-none absolute left-4 top-4 h-56 w-72 rounded border border-zinc-800 bg-zinc-900";
 
   const status = document.createElement("p");
   status.id = "status";
@@ -80,7 +77,7 @@ export function mountPlay(root) {
   const seen = world.grid.map((row) => row.map(() => false));
   const catalog = loadThings()
     .filter((thing) => thing.kind === "item")
-    .map((thing) => ({ id: thing.id, title: thing.onRightClick.title }));
+    .map((thing) => ({ id: thing.id }));
   const visited = new Set();
   registry.draw(catalog, visited);
 
@@ -117,7 +114,6 @@ export function mountPlay(root) {
 
   startLoop((dt) => {
     if (playing) update(dt);
-    engine.tick(dt);
     draw();
   });
 

@@ -23,7 +23,7 @@ function clickIcon(button) {
 export function mountStage({ width, height }) {
   const element = document.createElement("div");
   element.id = "stage";
-  element.className = "relative h-full w-full bg-black";
+  element.className = "absolute inset-0 bg-black";
 
   const canvas = document.createElement("canvas");
   canvas.id = "view";

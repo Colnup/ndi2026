@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { loadMap } from "../content/map.js";
 import { createCamera } from "../engine/camera.js";
 import { blocked, move } from "../engine/collision.js";
-import { createMob } from "../engine/objects/mob.js";
 import { aimSprite } from "../engine/objects/aim.js";
 import { createSprite } from "../engine/objects/sprite.js";
 import { pack } from "../engine/render/color.js";
@@ -129,36 +128,6 @@ renderFrame(world, cam, textures, view, [
 ]);
 const stacked = view.buf[(100 * 320) + 160];
 assert.ok((stacked & 255) > (stacked >>> 16 & 255));
-
-const mob = createMob({
-  x: 0,
-  z: 0,
-  yaw: 0,
-  fps: 2,
-  sheet: {
-    idle: ["a", "b"],
-    death: ["d0", "d1", "d2"],
-  },
-});
-assert.equal(mob.texture(createCamera(0, 2, 0)), "a");
-mob.tick(0.5);
-assert.equal(mob.texture(createCamera(0, 2, 0)), "b");
-mob.setState("death");
-mob.tick(5);
-assert.equal(mob.state, "death");
-assert.equal(mob.texture(createCamera(0, 2, 0)), "d2");
-
-const turned = createMob({
-  x: 0,
-  z: 0,
-  yaw: 0,
-  sheet: {
-    idle: [["front"], ["a"], ["side"], ["b"], ["back"], ["c"], ["d"], ["e"]],
-  },
-});
-assert.equal(turned.texture(createCamera(0, 2, 0)), "front");
-assert.equal(turned.texture(createCamera(2, 0, 0)), "side");
-assert.equal(turned.texture(createCamera(0, -2, 0)), "back");
 
 const cast = raycastGrid(map.grid, 1.5, 1.5, 0, 1);
 assert.deepEqual(cast.ahead, { x: 1, z: 2 });

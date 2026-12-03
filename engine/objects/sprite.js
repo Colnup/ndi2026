@@ -9,11 +9,9 @@ export function createSprite({
   id = null,
 }) {
   return {
-    kind: "sprite",
     id,
     x,
     z,
-    image,
     width,
     height,
     base,

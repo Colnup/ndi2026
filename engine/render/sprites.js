@@ -62,7 +62,7 @@ export function rasterSprites(objects, cam, textures, view) {
       visible.push({ kind: "pedestal", cz: rel.cz, object });
       continue;
     }
-    const name = object.texture(cam);
+    const name = object.texture();
     const tex = textures[name];
     if (!tex) continue;
 

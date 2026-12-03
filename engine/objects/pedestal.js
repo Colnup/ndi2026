@@ -1,4 +1,4 @@
-export const PEDESTAL_SIZE = 0.48;
+const PEDESTAL_SIZE = 0.48;
 export const PEDESTAL_HEIGHT = 0.14;
 
 export function createPedestal({ x, z }) {

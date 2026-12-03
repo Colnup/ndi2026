@@ -22,7 +22,6 @@ export function mountOverlay(parent) {
   parent.append(element);
 
   return {
-    element,
     onStart(handler) {
       button.addEventListener("click", handler);
     },

@@ -37,7 +37,6 @@ export function clearWall(grid, x, z) {
   const cell = grid[z]?.[x];
   if (!cell?.solid || !cell.breakable) return false;
   cell.solid = false;
-  cell.kind = "floor";
   cell.texture = null;
   cell.breakable = false;
   return true;

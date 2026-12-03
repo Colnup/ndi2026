@@ -1,11 +1,10 @@
 const WALLS = {
   "#": "canvas",
-  M: "canvas",
   P: "plank",
   C: "column",
 };
 
-export const BREAKABLE = new Set(["plank"]);
+const BREAKABLE = new Set(["plank"]);
 
 // Rectangles in cells. color is a light multiplier over the wall and column texture.
 const ZONES = [
@@ -57,11 +56,11 @@ const LEVEL = `
 function decode(ch) {
   if (WALLS[ch]) {
     const texture = WALLS[ch];
-    return { solid: true, kind: "wall", texture, breakable: BREAKABLE.has(texture), tint: null };
+    return { solid: true, texture, breakable: BREAKABLE.has(texture), tint: null };
   }
-  if (ch === "S") return { solid: false, kind: "start", texture: null, tint: null };
-  if (ch === "E") return { solid: false, kind: "exit", texture: null, tint: null };
-  if (ch === ".") return { solid: false, kind: "floor", texture: null, tint: null };
+  if (ch === "S") return { solid: false, kind: "start" };
+  if (ch === "E") return { solid: false, kind: "exit" };
+  if (ch === ".") return { solid: false };
   throw new Error(`Caractère de carte inconnu : ${ch}`);
 }
 

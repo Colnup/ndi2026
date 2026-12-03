@@ -85,6 +85,6 @@ export function drawPedestal(pedestal, cam, textures, view) {
     if (projected) drawn.push(projected);
   }
   drawn.sort((a, b) => (b.a.cz + b.b.cz) - (a.a.cz + a.b.cz));
-  for (const face of drawn) rasterWall(face, view, textures, view, false);
+  for (const face of drawn) rasterWall(face, textures, view, false);
   drawTop(pedestal, cam, view, tex);
 }

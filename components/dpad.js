@@ -31,7 +31,6 @@ export function mountDpad(parent) {
   parent.append(element);
 
   return {
-    element,
     set(state) {
       for (const arrow of ARROWS) paint(keys[arrow.dir], Boolean(state[arrow.dir]));
     },
