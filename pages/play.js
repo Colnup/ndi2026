@@ -21,6 +21,7 @@ import {
   move,
   raycastGrid,
 } from "../engine/api.js";
+import { createPedestal, PEDESTAL_HEIGHT } from "../engine/objects/pedestal.js";
 import { createInput } from "./input.js";
 
 const VIEW_W = 480;
@@ -63,9 +64,13 @@ export function mountPlay(root) {
   const things = [];
 
   for (const thing of loadThings()) {
-    const object = thing.kind === "mob" ? createMob({ ...thing, sheet }) : createSprite(thing);
+    const object =
+      thing.kind === "mob"
+        ? createMob({ ...thing, sheet })
+        : createSprite({ ...thing, base: thing.kind === "item" ? PEDESTAL_HEIGHT : 0 });
     things.push(object);
     engine.add(object);
+    if (thing.kind === "item") engine.add(createPedestal(thing));
     const src = thing.onRightClick?.image;
     if (src && thing.image) {
       loadImageTexture(src)

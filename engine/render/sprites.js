@@ -1,5 +1,6 @@
 import { basis, toCamera } from "../camera.js";
 import { mixPixel } from "./color.js";
+import { drawPedestal } from "./pedestal.js";
 
 const NEAR = 0.05;
 const FOG_R = 28;
@@ -57,6 +58,10 @@ export function rasterSprites(objects, cam, textures, view) {
     const object = objects[i];
     const rel = toCamera(object.x, object.z, cam, b);
     if (rel.cz < NEAR) continue;
+    if (object.kind === "pedestal") {
+      visible.push({ kind: "pedestal", cz: rel.cz, object });
+      continue;
+    }
     const name = object.texture(cam);
     const tex = textures[name];
     if (!tex) continue;
@@ -64,11 +69,16 @@ export function rasterSprites(objects, cam, textures, view) {
     const scale = view.focal / rel.cz;
     const screenX = (rel.cx / rel.cz) * view.focal + view.width / 2;
     const halfW = object.width * 0.5 * scale;
-    const yTop = view.height / 2 - ((object.height - cam.eye) / rel.cz) * view.focal;
-    const yBot = view.height / 2 - ((0 - cam.eye) / rel.cz) * view.focal;
-    visible.push({ cz: rel.cz, tex, screenX, halfW, yTop, yBot });
+    const base = object.base ?? 0;
+    const yTop = view.height / 2 - ((base + object.height - cam.eye) / rel.cz) * view.focal;
+    const yBot = view.height / 2 - ((base - cam.eye) / rel.cz) * view.focal;
+    visible.push({ kind: "sprite", cz: rel.cz, tex, screenX, halfW, yTop, yBot });
   }
 
-  visible.sort((a, b) => b.cz - a.cz);
-  for (let i = 0; i < visible.length; i++) drawBillboard(visible[i], view);
+  visible.sort((a, b) => b.cz - a.cz || (a.kind === b.kind ? 0 : a.kind === "pedestal" ? -1 : 1));
+  for (let i = 0; i < visible.length; i++) {
+    const entry = visible[i];
+    if (entry.kind === "pedestal") drawPedestal(entry.object, cam, textures, view);
+    else drawBillboard(entry, view);
+  }
 }

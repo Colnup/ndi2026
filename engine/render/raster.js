@@ -4,7 +4,7 @@ const FOG_R = 28;
 const FOG_G = 32;
 const FOG_B = 48;
 
-export function rasterWall(face, view, textures, target) {
+export function rasterWall(face, view, textures, target, writeDepth = true) {
   const { buf, depth, colTop, colBot, width, height } = target;
   const { a, b, u0, u1, shade } = face;
   const tex = textures[face.texture];
@@ -31,9 +31,11 @@ export function rasterWall(face, view, textures, target) {
 
     const yStart = Math.max(0, Math.ceil(yTop - 0.5));
     const yEnd = Math.min(height - 1, Math.floor(yBot - 0.5 - 1e-6));
-    depth[x] = z;
-    colTop[x] = yStart;
-    colBot[x] = yEnd;
+    if (writeDepth) {
+      depth[x] = z;
+      colTop[x] = yStart;
+      colBot[x] = yEnd;
+    }
     if (yStart > yEnd) continue;
 
     const u = (uOverZ0 + (uOverZ1 - uOverZ0) * t) * z;

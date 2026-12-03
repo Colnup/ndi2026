@@ -193,4 +193,20 @@ assert.equal(aimSprite([nyan], look, 2), null);
 assert.equal(aimSprite([blocker, nyan], look, 10), null);
 assert.equal(aimSprite([nyan], createCamera(1.5, 1.5, Math.PI / 2), 10), null);
 
+textures.plinth = flat(pack(220, 210, 196));
+renderFrame(world, cam, textures, view);
+const bareFloor = view.buf.slice();
+renderFrame(world, cam, textures, view, [
+  { kind: "pedestal", x: 1.5, z: 3.2, size: 0.48, height: 0.08 },
+]);
+let low = 0;
+let high = 0;
+for (let i = 0; i < view.buf.length; i++) {
+  if (view.buf[i] === bareFloor[i]) continue;
+  if (Math.floor(i / view.width) > view.height / 2) low++;
+  else high++;
+}
+assert.ok(low > 0);
+assert.ok(low > high);
+
 console.log(`ok — ${world.faces.length} faces, départ (${map.start.x},${map.start.z}), sortie (${map.exit.x},${map.exit.z})`);

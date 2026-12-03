@@ -99,6 +99,19 @@ function column() {
   });
 }
 
+function plinth() {
+  return makeTexture((set, size) => {
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const rim = x < 4 || y < 4 || x > size - 5 || y > size - 5;
+        const n = (noise(x, y) - 0.5) * 10;
+        if (rim) set(x, y, 156 + n, 148 + n, 138);
+        else set(x, y, 214 + n, 206 + n * 0.8, 194);
+      }
+    }
+  });
+}
+
 function ceiling() {
   return makeTexture((set, size) => {
     for (let y = 0; y < size; y++) {
@@ -175,6 +188,7 @@ export function createTextures() {
     plank: plank(),
     floor: floor(),
     column: column(),
+    plinth: plinth(),
     ceiling: ceiling(),
     exit: exitTile(),
     barrel: barrel(),

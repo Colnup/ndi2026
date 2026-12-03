@@ -34,10 +34,12 @@ export function projectFace(face, cam, view) {
     }
   }
 
+  const floorY = face.y0 ?? 0;
+  const ceilY = face.y1 ?? cam.ceiling ?? 1;
   const project = (p) => {
     const sx = (p.cx / p.cz) * view.focal + view.width / 2;
-    const yTop = view.height / 2 - (((cam.ceiling ?? 1) - cam.eye) / p.cz) * view.focal;
-    const yBot = view.height / 2 - ((0 - cam.eye) / p.cz) * view.focal;
+    const yTop = view.height / 2 - ((ceilY - cam.eye) / p.cz) * view.focal;
+    const yBot = view.height / 2 - ((floorY - cam.eye) / p.cz) * view.focal;
     return { sx, yTop, yBot, cz: p.cz };
   };
 
@@ -61,6 +63,6 @@ export function projectFace(face, cam, view) {
     shade: face.shade,
     texture: face.texture,
     tint: face.tint,
-    vScale: cam.ceiling ?? 1,
+    vScale: face.vScale ?? cam.ceiling ?? 1,
   };
 }
