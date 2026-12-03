@@ -1,0 +1,162 @@
+import assert from "node:assert/strict";
+import { loadMap } from "../content/map.js";
+import { createCamera } from "../engine/camera.js";
+import { blocked, move } from "../engine/collision.js";
+import { createMob } from "../engine/objects/mob.js";
+import { createSprite } from "../engine/objects/sprite.js";
+import { pack } from "../engine/render/color.js";
+import { createRenderer, renderFrame } from "../engine/render/frame.js";
+import { projectFace } from "../engine/render/project.js";
+import { buildWorld } from "../engine/world.js";
+
+const map = loadMap();
+assert.equal(map.width, 25);
+assert.equal(map.height, 21);
+for (const row of map.grid) assert.equal(row.length, map.width);
+
+const world = buildWorld(map);
+assert.ok(world.faces.length > 40);
+
+function reachable(grid, start, exit) {
+  const h = grid.length;
+  const w = grid[0].length;
+  const seen = Array.from({ length: h }, () => Array(w).fill(false));
+  const queue = [start];
+  seen[start.z][start.x] = true;
+  while (queue.length) {
+    const { x, z } = queue.shift();
+    if (x === exit.x && z === exit.z) return true;
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx;
+      const nz = z + dz;
+      if (nz < 0 || nx < 0 || nz >= h || nx >= w || seen[nz][nx] || grid[nz][nx].solid) continue;
+      seen[nz][nx] = true;
+      queue.push({ x: nx, z: nz });
+    }
+  }
+  return false;
+}
+
+assert.equal(reachable(map.grid, map.start, map.exit), true);
+
+const cam = createCamera(1.5, 1.5, 0);
+assert.equal(blocked(map.grid, 0.5, 1.5, 0.18), true);
+const slid = move(map.grid, 1.5, 1.5, -1, 0, 0.18);
+assert.equal(slid.x, 1.5);
+const stepped = move(map.grid, 1.5, 1.5, 0.2, 0, 0.18);
+assert.ok(stepped.x > 1.5);
+
+const view = createRenderer(320, 200);
+const face = {
+  ax: 1, az: 3, bx: 2, bz: 3,
+  nx: 0, nz: -1, texture: "stone", uBias: 0, shade: 1,
+};
+const projected = projectFace(face, cam, view);
+assert.ok(projected);
+assert.ok(Math.abs((projected.a.sx + projected.b.sx) / 2 - 160) < 2);
+assert.ok(projected.a.cz > 1 && projected.b.cz > 1);
+
+const hidden = projectFace(face, createCamera(1.5, 4.5, 0), view);
+assert.equal(hidden, null);
+
+function flat(pixel) {
+  const data = new Uint32Array(4);
+  data.fill(pixel);
+  return { data, size: 2 };
+}
+
+const textures = {
+  stone: flat(pack(180, 80, 60)),
+  brick: flat(pack(180, 80, 60)),
+  moss: flat(pack(180, 80, 60)),
+  door: flat(pack(180, 80, 60)),
+  floor: flat(pack(40, 90, 40)),
+  ceiling: flat(pack(40, 40, 90)),
+  exit: flat(pack(220, 180, 40)),
+};
+
+renderFrame(world, cam, textures, view);
+const hole = pack(255, 0, 255) >>> 0;
+let holes = 0;
+for (let i = 0; i < view.buf.length; i++) {
+  if (view.buf[i] === hole) holes++;
+}
+const center = view.buf[(100 * 320) + 160];
+const top = view.buf[160];
+const bottom = view.buf[(199 * 320) + 160];
+assert.equal(holes, 0);
+assert.notEqual(center >>> 16 & 255, 0);
+assert.notEqual(top, hole);
+assert.notEqual(bottom, hole);
+
+function differ(a, b) {
+  let count = 0;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) count++;
+  return count;
+}
+
+textures.mark = flat(pack(0, 255, 0));
+textures.clear = flat(pack(0, 255, 0, 0));
+textures.red = flat(pack(255, 0, 0));
+textures.blue = flat(pack(0, 0, 255));
+
+renderFrame(world, cam, textures, view);
+const bare = view.buf.slice();
+renderFrame(world, cam, textures, view, [
+  createSprite({ x: 1.5, z: 3.5, image: "mark", width: 0.5, height: 0.8 }),
+]);
+assert.ok(differ(bare, view.buf) > 0);
+
+const side = createCamera(1.5, 2.5, Math.PI / 2);
+renderFrame(world, side, textures, view);
+const covered = view.buf.slice();
+renderFrame(world, side, textures, view, [
+  createSprite({ x: 6.5, z: 2.5, image: "mark", width: 0.4, height: 0.8 }),
+]);
+assert.equal(differ(covered, view.buf), 0);
+
+renderFrame(world, cam, textures, view);
+const solid = view.buf.slice();
+renderFrame(world, cam, textures, view, [
+  createSprite({ x: 1.5, z: 3.5, image: "clear", width: 0.8, height: 1 }),
+]);
+assert.equal(differ(solid, view.buf), 0);
+
+renderFrame(world, cam, textures, view, [
+  createSprite({ x: 1.5, z: 4.2, image: "blue", width: 0.6, height: 1 }),
+  createSprite({ x: 1.5, z: 2.4, image: "red", width: 0.6, height: 1 }),
+]);
+const stacked = view.buf[(100 * 320) + 160];
+assert.ok((stacked & 255) > (stacked >>> 16 & 255));
+
+const mob = createMob({
+  x: 0,
+  z: 0,
+  yaw: 0,
+  fps: 2,
+  sheet: {
+    idle: ["a", "b"],
+    death: ["d0", "d1", "d2"],
+  },
+});
+assert.equal(mob.texture(createCamera(0, 2, 0)), "a");
+mob.tick(0.5);
+assert.equal(mob.texture(createCamera(0, 2, 0)), "b");
+mob.setState("death");
+mob.tick(5);
+assert.equal(mob.state, "death");
+assert.equal(mob.texture(createCamera(0, 2, 0)), "d2");
+
+const turned = createMob({
+  x: 0,
+  z: 0,
+  yaw: 0,
+  sheet: {
+    idle: [["front"], ["a"], ["side"], ["b"], ["back"], ["c"], ["d"], ["e"]],
+  },
+});
+assert.equal(turned.texture(createCamera(0, 2, 0)), "front");
+assert.equal(turned.texture(createCamera(2, 0, 0)), "side");
+assert.equal(turned.texture(createCamera(0, -2, 0)), "back");
+
+console.log(`ok — ${world.faces.length} faces, départ (${map.start.x},${map.start.z}), sortie (${map.exit.x},${map.exit.z})`);

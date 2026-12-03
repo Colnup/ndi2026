@@ -1,0 +1,176 @@
+import { loadMap } from "../content/map.js";
+import { loadThings, mobSheet } from "../content/things.js";
+import { createTextures } from "../content/textures.js";
+import { mountDpad } from "../components/dpad.js";
+import { mountMinimap } from "../components/minimap.js";
+import { mountOverlay } from "../components/overlay.js";
+import { mountStage } from "../components/stage.js";
+import {
+  basis,
+  buildWorld,
+  createCamera,
+  createEngine,
+  createMob,
+  createSprite,
+  initialYaw,
+  move,
+} from "../engine/api.js";
+import { createInput } from "./input.js";
+
+const VIEW_W = 480;
+const VIEW_H = 300;
+const RADIUS = 0.18;
+const SPEED = 2.35;
+
+export function mountPlay(root) {
+  root.classList.add("relative", "h-full");
+
+  const stage = mountStage({ width: VIEW_W, height: VIEW_H });
+  stage.element.className = "absolute inset-0 bg-black";
+
+  const minimap = mountMinimap();
+  minimap.canvas.className =
+    "pointer-events-none absolute left-4 top-4 h-28 w-36 rounded border border-zinc-800 bg-zinc-900";
+
+  const status = document.createElement("p");
+  status.id = "status";
+  status.className = "pointer-events-none absolute left-4 top-36 text-sm text-zinc-300";
+
+  const dpad = mountDpad(stage.element);
+  stage.element.append(minimap.canvas, status);
+  root.append(stage.element);
+
+  const overlay = mountOverlay(stage.element);
+  overlay.hide();
+  const world = buildWorld(loadMap());
+  const textures = createTextures();
+  const engine = createEngine(VIEW_W, VIEW_H);
+  const sheet = mobSheet();
+
+  for (const thing of loadThings()) {
+    engine.add(thing.kind === "mob" ? createMob({ ...thing, sheet }) : createSprite(thing));
+  }
+
+  const input = createInput(stage.canvas);
+  const seen = world.grid.map((row) => row.map(() => false));
+
+  let cam = spawn();
+  let playing = false;
+  let won = false;
+  let captured = false;
+
+  markSeen();
+  draw();
+
+  overlay.onStart(begin);
+  stage.canvas.addEventListener("click", () => {
+    if (!playing) begin();
+  });
+
+  document.addEventListener("pointerlockchange", () => {
+    const locked = document.pointerLockElement === stage.canvas;
+    if (locked) captured = true;
+    else if (captured && playing && !won) {
+      playing = false;
+      overlay.show("Pause", "Le labyrinthe attend.", "Reprendre");
+    }
+  });
+
+  startLoop((dt) => {
+    if (playing) update(dt);
+    engine.tick(dt);
+    draw();
+  });
+
+  return { begin };
+
+  function spawn() {
+    return createCamera(
+      world.start.x + 0.5,
+      world.start.z + 0.5,
+      initialYaw(world.grid, world.start),
+    );
+  }
+
+  function begin() {
+    if (won) {
+      cam = spawn();
+      for (const row of seen) row.fill(false);
+      won = false;
+      markSeen();
+    }
+    playing = true;
+    overlay.hide();
+    stage.canvas.requestPointerLock();
+  }
+
+  function update(dt) {
+    if (input.held("ArrowLeft")) cam.yaw -= 1.7 * dt;
+    if (input.held("ArrowRight")) cam.yaw += 1.7 * dt;
+    cam.yaw += input.consumeLook() * 0.0022;
+
+    const pad = input.pad();
+    const b = basis(cam.yaw);
+    let mx = 0;
+    let mz = 0;
+    if (pad.up) {
+      mx += b.fx;
+      mz += b.fz;
+    }
+    if (pad.down) {
+      mx -= b.fx;
+      mz -= b.fz;
+    }
+    if (input.held("q") || input.held("a") || input.held("KeyA") || input.held("KeyQ")) {
+      mx -= b.rx;
+      mz -= b.rz;
+    }
+    if (input.held("d") || input.held("KeyD")) {
+      mx += b.rx;
+      mz += b.rz;
+    }
+    const len = Math.hypot(mx, mz);
+    if (len > 0) {
+      const scale = (SPEED * (input.held("ShiftLeft") || input.held("ShiftRight") ? 1.65 : 1) * dt) / len;
+      const next = move(world.grid, cam.x, cam.z, mx * scale, mz * scale, RADIUS);
+      cam.x = next.x;
+      cam.z = next.z;
+      markSeen();
+    }
+
+    const exit = world.exit;
+    const dx = cam.x - (exit.x + 0.5);
+    const dz = cam.z - (exit.z + 0.5);
+    if (dx * dx + dz * dz < 0.35 * 0.35) {
+      won = true;
+      playing = false;
+      document.exitPointerLock();
+      overlay.show("Sortie", "Le couloir s’ouvre enfin.", "Rejouer");
+      status.textContent = "Sortie trouvée";
+    }
+  }
+
+  function markSeen() {
+    const x = Math.floor(cam.x);
+    const z = Math.floor(cam.z);
+    if (seen[z]?.[x] !== undefined) seen[z][x] = true;
+  }
+
+  function draw() {
+    stage.present(engine.render(world, cam, textures));
+    minimap.draw(world, cam, seen);
+    dpad.set(input.pad());
+    if (!won) status.textContent = playing ? "Trouve la case dorée" : "En attente";
+  }
+}
+
+function startLoop(tick) {
+  let last = performance.now();
+  const frame = (now) => {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    tick(document.hidden ? 0 : dt);
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
