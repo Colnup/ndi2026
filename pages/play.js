@@ -210,7 +210,8 @@ export function mountPlay(root) {
     const facing = basis(cam.yaw);
     const cast = playing ? raycastGrid(world.grid, cam.x, cam.z, facing.fx, facing.fz) : null;
     const item = playing ? aimSprite(things, cam, cast?.dist ?? Infinity) : null;
-    stage.setInteract(Boolean(item));
+    const cell = cast?.hit ? world.grid[cast.hit.z]?.[cast.hit.x] : null;
+    stage.setInteract(item ? "right" : cell?.breakable ? "left" : null);
     if (!won) status.textContent = playing ? "Trouve la case dorée" : "En attente";
   }
 }
