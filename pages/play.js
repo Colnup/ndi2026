@@ -8,12 +8,14 @@ import { mountStage } from "../components/stage.js";
 import {
   basis,
   buildWorld,
+  clearWall,
   createCamera,
   createEngine,
   createMob,
   createSprite,
   initialYaw,
   move,
+  raycastGrid,
 } from "../engine/api.js";
 import { createInput } from "./input.js";
 
@@ -36,8 +38,12 @@ export function mountPlay(root) {
   status.id = "status";
   status.className = "pointer-events-none absolute left-4 top-36 text-sm text-zinc-300";
 
+  const editHint = document.createElement("p");
+  editHint.className = "pointer-events-none absolute left-4 top-44 max-w-56 text-sm text-zinc-500";
+  editHint.textContent = "Clic gauche : briser une planche.";
+
   const dpad = mountDpad(stage.element);
-  stage.element.append(minimap.canvas, status);
+  stage.element.append(minimap.canvas, status, editHint);
   root.append(stage.element);
 
   const overlay = mountOverlay(stage.element);
@@ -65,6 +71,10 @@ export function mountPlay(root) {
   overlay.onStart(begin);
   stage.canvas.addEventListener("click", () => {
     if (!playing) begin();
+  });
+  stage.canvas.addEventListener("mousedown", (event) => {
+    if (!playing || event.button !== 0) return;
+    editAimed();
   });
 
   document.addEventListener("pointerlockchange", () => {
@@ -148,6 +158,13 @@ export function mountPlay(root) {
       overlay.show("Sortie", "Le couloir s’ouvre enfin.", "Rejouer");
       status.textContent = "Sortie trouvée";
     }
+  }
+
+  function editAimed() {
+    const facing = basis(cam.yaw);
+    const cast = raycastGrid(world.grid, cam.x, cam.z, facing.fx, facing.fz);
+    if (!cast?.hit || !clearWall(world.grid, cast.hit.x, cast.hit.z)) return;
+    world.faces = buildWorld(world).faces;
   }
 
   function markSeen() {

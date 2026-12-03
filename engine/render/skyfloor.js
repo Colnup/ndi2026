@@ -17,7 +17,7 @@ export function drawCeilingAndFloor(world, cam, textures, target) {
 
     for (let y = 0; y < top; y++) {
       const row = y + 0.5 - height / 2;
-      const cz = -(1 - cam.eye) * focal / row;
+      const cz = -((cam.ceiling ?? 1) - cam.eye) * focal / row;
       const wx = cam.x + ((screenX * cz) / focal) * b.rx + cz * b.fx;
       const wz = cam.z + ((screenX * cz) / focal) * b.rz + cz * b.fz;
       buf[y * width + x] = mixPixel(

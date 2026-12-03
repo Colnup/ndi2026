@@ -41,7 +41,7 @@ export function rasterWall(face, view, textures, target) {
     const columnShade = shade * (1 - fogT * 0.35);
     let index = yStart * width + x;
     for (let y = yStart; y <= yEnd; y++) {
-      const v = (y + 0.5 - yTop) / ySpan;
+      const v = ((y + 0.5 - yTop) / ySpan) * (face.vScale ?? 1);
       buf[index] = mixPixel(sample(tex, u, v), columnShade, fogT, FOG_R, FOG_G, FOG_B);
       index += width;
     }

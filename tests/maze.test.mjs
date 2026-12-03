@@ -7,6 +7,7 @@ import { createSprite } from "../engine/objects/sprite.js";
 import { pack } from "../engine/render/color.js";
 import { createRenderer, renderFrame } from "../engine/render/frame.js";
 import { projectFace } from "../engine/render/project.js";
+import { clearWall, raycastGrid } from "../engine/edit.js";
 import { buildWorld } from "../engine/world.js";
 
 const map = loadMap();
@@ -66,10 +67,8 @@ function flat(pixel) {
 }
 
 const textures = {
-  stone: flat(pack(180, 80, 60)),
-  brick: flat(pack(180, 80, 60)),
-  moss: flat(pack(180, 80, 60)),
-  door: flat(pack(180, 80, 60)),
+  canvas: flat(pack(180, 80, 60)),
+  plank: flat(pack(180, 80, 60)),
   floor: flat(pack(40, 90, 40)),
   ceiling: flat(pack(40, 40, 90)),
   exit: flat(pack(220, 180, 40)),
@@ -158,5 +157,19 @@ const turned = createMob({
 assert.equal(turned.texture(createCamera(0, 2, 0)), "front");
 assert.equal(turned.texture(createCamera(2, 0, 0)), "side");
 assert.equal(turned.texture(createCamera(0, -2, 0)), "back");
+
+const cast = raycastGrid(map.grid, 1.5, 1.5, 0, 1);
+assert.deepEqual(cast.ahead, { x: 1, z: 2 });
+assert.deepEqual(cast.hit, { x: 1, z: 12 });
+assert.equal(map.grid[2][2].texture, "plank");
+assert.equal(map.grid[2][2].breakable, true);
+assert.equal(map.grid[2][3].breakable, false);
+assert.equal(clearWall(map.grid, 2, 3), false);
+assert.equal(map.grid[2][3].solid, true);
+assert.ok(world.faces.some((face) => face.texture === "plank" && face.ax === 2 && face.az === 2));
+assert.equal(clearWall(map.grid, 2, 2), true);
+assert.equal(map.grid[2][2].solid, false);
+world.faces = buildWorld(world).faces;
+assert.equal(world.faces.some((face) => face.texture === "plank" && face.ax === 2 && face.az === 2), false);
 
 console.log(`ok — ${world.faces.length} faces, départ (${map.start.x},${map.start.z}), sortie (${map.exit.x},${map.exit.z})`);

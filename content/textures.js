@@ -22,64 +22,31 @@ function makeTexture(paint) {
   return { data, size: SIZE };
 }
 
-function brick() {
+function canvas() {
   return makeTexture((set, size) => {
-    const brickW = 16;
-    const brickH = 8;
     for (let y = 0; y < size; y++) {
-      const row = Math.floor(y / brickH);
-      const offset = (row % 2) * 8;
       for (let x = 0; x < size; x++) {
-        const lx = (x + offset) % brickW;
-        const ly = y % brickH;
-        const n = noise(x, y);
-        if (lx === 0 || ly === 0) set(x, y, 70, 64, 60);
-        else set(x, y, 150 + n * 30, 72 + n * 16, 58);
+        const weave = (x + y) % 2 === 0 ? 7 : 0;
+        const thread = x % 4 === 0 || y % 4 === 0 ? -5 : 0;
+        const stroke = Math.sin(x * 0.22 + y * 0.05) * 6 + Math.sin(y * 0.15 + 1.7) * 4;
+        const n = (noise(x, y) - 0.5) * 10;
+        const tone = 228 + weave + thread + stroke + n;
+        set(x, y, tone, tone - 1, tone - 6);
       }
     }
   });
 }
 
-function stone() {
+function plank() {
   return makeTexture((set, size) => {
+    const board = 8;
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) {
-        const bx = Math.floor(x / 16);
-        const by = Math.floor(y / 16);
-        const edge = x % 16 === 0 || y % 16 === 0;
-        const n = noise(x + bx * 3, y + by * 5);
-        if (edge) set(x, y, 48, 50, 56);
-        else set(x, y, 110 + n * 40, 112 + n * 36, 118 + n * 30);
-      }
-    }
-  });
-}
-
-function moss() {
-  return makeTexture((set, size) => {
-    for (let y = 0; y < size; y++) {
-      for (let x = 0; x < size; x++) {
-        const edge = x % 16 === 0 || y % 16 === 0;
+        const seam = x % board === 0;
+        const grain = Math.sin((y + x * 0.15) * 0.55) * 7;
         const n = noise(x, y);
-        const mossy = noise(x >> 2, y >> 2) > 0.45;
-        if (edge) set(x, y, 40, 48, 40);
-        else if (mossy) set(x, y, 60 + n * 20, 110 + n * 40, 64);
-        else set(x, y, 100 + n * 24, 104 + n * 20, 96);
-      }
-    }
-  });
-}
-
-function door() {
-  return makeTexture((set, size) => {
-    for (let y = 0; y < size; y++) {
-      for (let x = 0; x < size; x++) {
-        const frame = x < 4 || x >= size - 4 || y < 3 || y >= size - 3;
-        const plank = Math.floor(x / 12) % 2 === 0;
-        const n = noise(x, y);
-        if (frame) set(x, y, 46, 32, 22);
-        else if (x > 26 && x < 38 && y > 10 && y < 28) set(x, y, 120 + n * 20, 150, 170);
-        else set(x, y, plank ? 112 + n * 20 : 86 + n * 16, 72, 40);
+        if (seam) set(x, y, 108, 82, 52);
+        else set(x, y, 176 + grain + n * 8, 132 + grain * 0.5 + n * 4, 78);
       }
     }
   });
@@ -87,12 +54,15 @@ function door() {
 
 function floor() {
   return makeTexture((set, size) => {
+    const board = 16;
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) {
-        const edge = x < 2 || y < 2;
-        const n = noise(x, y);
-        if (edge) set(x, y, 54, 48, 42);
-        else set(x, y, 96 + n * 18, 86 + n * 14, 70);
+        const seam = y % board === 0;
+        const alt = Math.floor(y / board) % 2 === 0;
+        const n = (noise(x, y) - 0.5) * 6;
+        const base = alt ? 186 : 180;
+        if (seam) set(x, y, base - 8, base - 12, base - 22);
+        else set(x, y, base + n, base - 16 + n, base - 40 + n * 0.6);
       }
     }
   });
@@ -170,10 +140,8 @@ function mobFrame(bob) {
 
 export function createTextures() {
   return {
-    stone: stone(),
-    brick: brick(),
-    moss: moss(),
-    door: door(),
+    canvas: canvas(),
+    plank: plank(),
     floor: floor(),
     ceiling: ceiling(),
     exit: exitTile(),

@@ -1,17 +1,18 @@
 const WALLS = {
-  "#": "stone",
-  B: "brick",
-  M: "moss",
-  D: "door",
+  "#": "canvas",
+  M: "canvas",
+  P: "plank",
 };
+
+export const BREAKABLE = new Set(["plank"]);
 
 const LEVEL = `
 #########################
 #S......#...............#
-#.B###..#.########.####.#
+#.P###..#.########.####.#
 #.M.....#.#......#.#..#.#
-#.D.#####.#.####.#.#..#.#
-#.B.....#.#.#....#.#..#.#
+#.P.#####.#.####.#.#..#.#
+#.P.....#.#.#....#.#..#.#
 #.M###..#.#.#.####.#..#.#
 #.#.....#...#......#..#.#
 #.#.#########.######..#.#
@@ -32,7 +33,10 @@ const LEVEL = `
   .split("\n");
 
 function decode(ch) {
-  if (WALLS[ch]) return { solid: true, kind: "wall", texture: WALLS[ch] };
+  if (WALLS[ch]) {
+    const texture = WALLS[ch];
+    return { solid: true, kind: "wall", texture, breakable: BREAKABLE.has(texture) };
+  }
   if (ch === "S") return { solid: false, kind: "start", texture: null };
   if (ch === "E") return { solid: false, kind: "exit", texture: null };
   if (ch === ".") return { solid: false, kind: "floor", texture: null };

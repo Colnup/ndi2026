@@ -36,7 +36,7 @@ export function projectFace(face, cam, view) {
 
   const project = (p) => {
     const sx = (p.cx / p.cz) * view.focal + view.width / 2;
-    const yTop = view.height / 2 - ((1 - cam.eye) / p.cz) * view.focal;
+    const yTop = view.height / 2 - (((cam.ceiling ?? 1) - cam.eye) / p.cz) * view.focal;
     const yBot = view.height / 2 - ((0 - cam.eye) / p.cz) * view.focal;
     return { sx, yTop, yBot, cz: p.cz };
   };
@@ -53,5 +53,5 @@ export function projectFace(face, cam, view) {
   }
   if (bEnd.sx < 0 || a.sx >= view.width || bEnd.sx - a.sx < 1e-4) return null;
 
-  return { a, b: bEnd, u0, u1, shade: face.shade, texture: face.texture };
+  return { a, b: bEnd, u0, u1, shade: face.shade, texture: face.texture, vScale: cam.ceiling ?? 1 };
 }

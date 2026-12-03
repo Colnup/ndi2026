@@ -1,5 +1,7 @@
+export const CEILING = 1.8;
+
 export function createCamera(x, z, yaw) {
-  return { x, z, yaw, eye: 0.5 };
+  return { x, z, yaw, eye: 0.5, ceiling: CEILING };
 }
 
 export function basis(yaw) {
