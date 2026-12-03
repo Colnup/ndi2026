@@ -27,25 +27,25 @@ export function buildWorld(map) {
       if (!solidAt(grid, x, z - 1)) {
         faces.push({
           ax: x, az: z, bx: x + 1, bz: z,
-          nx: 0, nz: -1, texture, uBias: uBias(x, z), shade: shadeOf(0, -1),
+          nx: 0, nz: -1, texture, tint: cell.tint, uBias: uBias(x, z), shade: shadeOf(0, -1),
         });
       }
       if (!solidAt(grid, x, z + 1)) {
         faces.push({
           ax: x + 1, az: z + 1, bx: x, bz: z + 1,
-          nx: 0, nz: 1, texture, uBias: uBias(x, z + 1), shade: shadeOf(0, 1),
+          nx: 0, nz: 1, texture, tint: cell.tint, uBias: uBias(x, z + 1), shade: shadeOf(0, 1),
         });
       }
       if (!solidAt(grid, x - 1, z)) {
         faces.push({
           ax: x, az: z + 1, bx: x, bz: z,
-          nx: -1, nz: 0, texture, uBias: uBias(x, z), shade: shadeOf(-1, 0),
+          nx: -1, nz: 0, texture, tint: cell.tint, uBias: uBias(x, z), shade: shadeOf(-1, 0),
         });
       }
       if (!solidAt(grid, x + 1, z)) {
         faces.push({
           ax: x + 1, az: z, bx: x + 1, bz: z + 1,
-          nx: 1, nz: 0, texture, uBias: uBias(x + 1, z), shade: shadeOf(1, 0),
+          nx: 1, nz: 0, texture, tint: cell.tint, uBias: uBias(x + 1, z), shade: shadeOf(1, 0),
         });
       }
     }

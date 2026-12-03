@@ -12,6 +12,21 @@ export function mixPixel(pixel, shade, fogT, fogR, fogG, fogB) {
   return (255 << 24) | ((b + 0.5) << 16) | ((g + 0.5) << 8) | (r + 0.5);
 }
 
+export function tintPixel(pixel, tint) {
+  if (!tint) return pixel;
+  const r = pixel & 255;
+  const g = (pixel >>> 8) & 255;
+  const b = (pixel >>> 16) & 255;
+  const luma = (r * 0.3 + g * 0.59 + b * 0.11) / 255;
+  const tone = 0.62 + luma * 0.48;
+  return pack(
+    Math.min(255, tint[0] * tone),
+    Math.min(255, tint[1] * tone),
+    Math.min(255, tint[2] * tone),
+    (pixel >>> 24) & 255,
+  );
+}
+
 export function sample(tex, u, v) {
   const mask = tex.size - 1;
   const ui = Math.floor(u * tex.size) & mask;

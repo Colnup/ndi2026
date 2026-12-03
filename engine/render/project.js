@@ -53,5 +53,14 @@ export function projectFace(face, cam, view) {
   }
   if (bEnd.sx < 0 || a.sx >= view.width || bEnd.sx - a.sx < 1e-4) return null;
 
-  return { a, b: bEnd, u0, u1, shade: face.shade, texture: face.texture, vScale: cam.ceiling ?? 1 };
+  return {
+    a,
+    b: bEnd,
+    u0,
+    u1,
+    shade: face.shade,
+    texture: face.texture,
+    tint: face.tint,
+    vScale: cam.ceiling ?? 1,
+  };
 }

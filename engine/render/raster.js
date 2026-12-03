@@ -1,4 +1,4 @@
-import { mixPixel, sample } from "./color.js";
+import { mixPixel, sample, tintPixel } from "./color.js";
 
 const FOG_R = 28;
 const FOG_G = 32;
@@ -38,11 +38,12 @@ export function rasterWall(face, view, textures, target) {
 
     const u = (uOverZ0 + (uOverZ1 - uOverZ0) * t) * z;
     const fogT = Math.min(0.82, z / 14);
-    const columnShade = shade * (1 - fogT * 0.35);
+    const lit = face.tint ? 0.82 + 0.18 * shade : shade;
+    const columnShade = lit * (1 - fogT * 0.35);
     let index = yStart * width + x;
     for (let y = yStart; y <= yEnd; y++) {
       const v = ((y + 0.5 - yTop) / ySpan) * (face.vScale ?? 1);
-      buf[index] = mixPixel(sample(tex, u, v), columnShade, fogT, FOG_R, FOG_G, FOG_B);
+      buf[index] = mixPixel(tintPixel(sample(tex, u, v), face.tint), columnShade, fogT, FOG_R, FOG_G, FOG_B);
       index += width;
     }
   }

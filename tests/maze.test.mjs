@@ -13,7 +13,7 @@ import { buildWorld } from "../engine/world.js";
 
 const map = loadMap();
 assert.equal(map.width, 41);
-assert.equal(map.height, 31);
+assert.equal(map.height, 30);
 for (const row of map.grid) assert.equal(row.length, map.width);
 
 const world = buildWorld(map);
@@ -162,7 +162,11 @@ assert.equal(turned.texture(createCamera(0, -2, 0)), "back");
 
 const cast = raycastGrid(map.grid, 1.5, 1.5, 0, 1);
 assert.deepEqual(cast.ahead, { x: 1, z: 2 });
-assert.deepEqual(cast.hit, { x: 1, z: 12 });
+assert.deepEqual(cast.hit, { x: 1, z: 8 });
+assert.equal(map.grid[4][5].texture, "column");
+assert.deepEqual(map.grid[4][5].tint, [255, 214, 220]);
+assert.equal(map.grid[9][5].tint, null);
+assert.deepEqual(map.grid[2][2].tint, [255, 214, 220]);
 assert.equal(map.grid[2][2].texture, "plank");
 assert.equal(map.grid[2][2].breakable, true);
 assert.equal(map.grid[2][3].breakable, false);
