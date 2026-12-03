@@ -12,8 +12,8 @@ import { clearWall, raycastGrid } from "../engine/edit.js";
 import { buildWorld } from "../engine/world.js";
 
 const map = loadMap();
-assert.equal(map.width, 25);
-assert.equal(map.height, 21);
+assert.equal(map.width, 41);
+assert.equal(map.height, 31);
 for (const row of map.grid) assert.equal(row.length, map.width);
 
 const world = buildWorld(map);
@@ -70,6 +70,7 @@ function flat(pixel) {
 const textures = {
   canvas: flat(pack(180, 80, 60)),
   plank: flat(pack(180, 80, 60)),
+  column: flat(pack(160, 156, 148)),
   floor: flat(pack(40, 90, 40)),
   ceiling: flat(pack(40, 40, 90)),
   exit: flat(pack(220, 180, 40)),

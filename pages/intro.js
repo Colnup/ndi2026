@@ -15,7 +15,7 @@ export function mountIntro(root, onEnter) {
 
   const title = document.createElement("h1");
   title.className = "mt-2 text-4xl font-semibold tracking-tight";
-  title.textContent = "Couloir";
+  title.textContent = "Musée";
 
   const lead = document.createElement("p");
   lead.className = "mt-6 text-sm uppercase tracking-[0.18em] text-zinc-500";
@@ -34,7 +34,7 @@ export function mountIntro(root, onEnter) {
   button.id = "enter";
   button.className =
     "mt-8 w-fit rounded bg-amber-500 px-4 py-2 text-sm font-semibold text-zinc-950 hover:bg-amber-400";
-  button.textContent = "Entrer dans le labyrinthe";
+  button.textContent = "Entrer dans le musée";
   button.addEventListener("click", onEnter);
   page.append(button);
   root.append(page);

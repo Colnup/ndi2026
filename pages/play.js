@@ -6,6 +6,7 @@ import { mountDpad } from "../components/dpad.js";
 import { mountMinimap } from "../components/minimap.js";
 import { mountOverlay } from "../components/overlay.js";
 import { mountPopup } from "../components/popup.js";
+import { mountRegistry } from "../components/registry.js";
 import { mountStage } from "../components/stage.js";
 import {
   aimSprite,
@@ -26,6 +27,7 @@ const VIEW_W = 480;
 const VIEW_H = 300;
 const RADIUS = 0.18;
 const SPEED = 2.35;
+const REACH = 1.7;
 
 export function mountPlay(root) {
   root.classList.add("relative", "h-full");
@@ -43,10 +45,12 @@ export function mountPlay(root) {
 
   const editHint = document.createElement("p");
   editHint.className = "pointer-events-none absolute left-4 top-44 max-w-56 text-sm text-zinc-500";
-  editHint.textContent = "Clic gauche : briser une planche. Clic droit : lire un objet.";
+  editHint.textContent =
+    "Clic gauche : briser une planche proche. Clic droit : lire un objet proche et le marquer comme vu.";
 
+  const registry = mountRegistry();
   const dpad = mountDpad(stage.element);
-  stage.element.append(minimap.canvas, status, editHint);
+  stage.element.append(minimap.canvas, status, editHint, registry.element);
   root.append(stage.element);
 
   const overlay = mountOverlay(stage.element);
@@ -74,6 +78,11 @@ export function mountPlay(root) {
 
   const input = createInput(stage.canvas);
   const seen = world.grid.map((row) => row.map(() => false));
+  const catalog = loadThings()
+    .filter((thing) => thing.kind === "item")
+    .map((thing) => ({ id: thing.id, title: thing.onRightClick.title }));
+  const visited = new Set();
+  registry.draw(catalog, visited);
 
   let cam = spawn();
   let playing = false;
@@ -102,7 +111,7 @@ export function mountPlay(root) {
     if (locked) captured = true;
     else if (captured && playing && !won) {
       playing = false;
-      overlay.show("Pause", "Le labyrinthe attend.", "Reprendre");
+      overlay.show("Pause", "Le musée attend.", "Reprendre");
     }
   });
 
@@ -126,6 +135,8 @@ export function mountPlay(root) {
     if (won) {
       cam = spawn();
       for (const row of seen) row.fill(false);
+      visited.clear();
+      registry.draw(catalog, visited);
       won = false;
       markSeen();
     }
@@ -175,14 +186,18 @@ export function mountPlay(root) {
       won = true;
       playing = false;
       document.exitPointerLock();
-      overlay.show("Sortie", "Le couloir s’ouvre enfin.", "Rejouer");
+      overlay.show("Sortie", "La dernière salle s’ouvre.", "Rejouer");
       status.textContent = "Sortie trouvée";
     }
   }
 
+  function aimDist(cast) {
+    return Math.min(REACH, cast?.dist ?? REACH);
+  }
+
   function editAimed() {
     const facing = basis(cam.yaw);
-    const cast = raycastGrid(world.grid, cam.x, cam.z, facing.fx, facing.fz);
+    const cast = raycastGrid(world.grid, cam.x, cam.z, facing.fx, facing.fz, REACH);
     if (!cast?.hit || !clearWall(world.grid, cast.hit.x, cast.hit.z)) return;
     world.faces = buildWorld(world).faces;
   }
@@ -190,8 +205,12 @@ export function mountPlay(root) {
   function readAimed() {
     const facing = basis(cam.yaw);
     const cast = raycastGrid(world.grid, cam.x, cam.z, facing.fx, facing.fz);
-    const item = aimSprite(things, cam, cast?.dist ?? Infinity);
+    const item = aimSprite(things, cam, aimDist(cast));
     if (!item?.onRightClick) return;
+    if (item.id) {
+      visited.add(item.id);
+      registry.draw(catalog, visited);
+    }
     playing = false;
     popup.show(item.onRightClick);
     document.exitPointerLock();
@@ -209,10 +228,10 @@ export function mountPlay(root) {
     dpad.set(input.pad());
     const facing = basis(cam.yaw);
     const cast = playing ? raycastGrid(world.grid, cam.x, cam.z, facing.fx, facing.fz) : null;
-    const item = playing ? aimSprite(things, cam, cast?.dist ?? Infinity) : null;
-    const cell = cast?.hit ? world.grid[cast.hit.z]?.[cast.hit.x] : null;
+    const item = playing ? aimSprite(things, cam, aimDist(cast)) : null;
+    const cell = cast?.hit && cast.dist <= REACH ? world.grid[cast.hit.z]?.[cast.hit.x] : null;
     stage.setInteract(item ? "right" : cell?.breakable ? "left" : null);
-    if (!won) status.textContent = playing ? "Trouve la case dorée" : "En attente";
+    if (!won) status.textContent = playing ? "Traverse le musée jusqu’à la case dorée" : "En attente";
   }
 }
 

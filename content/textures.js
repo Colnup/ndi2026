@@ -58,11 +58,42 @@ function floor() {
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) {
         const seam = y % board === 0;
-        const alt = Math.floor(y / board) % 2 === 0;
-        const n = (noise(x, y) - 0.5) * 6;
-        const base = alt ? 186 : 180;
-        if (seam) set(x, y, base - 8, base - 12, base - 22);
-        else set(x, y, base + n, base - 16 + n, base - 40 + n * 0.6);
+        const grain = Math.sin((x + y * 0.15) * 0.55) * 7;
+        const n = noise(x, y);
+        if (seam) set(x, y, 108, 82, 52);
+        else set(x, y, 176 + grain + n * 8, 132 + grain * 0.5 + n * 4, 78);
+      }
+    }
+  });
+}
+
+function column() {
+  const band = [
+    [236, 231, 223],
+    [244, 240, 233],
+    [233, 227, 218],
+    [220, 213, 202],
+    [212, 205, 193],
+    [220, 213, 202],
+    [233, 227, 218],
+    [242, 237, 229],
+    [237, 232, 223],
+    [226, 219, 208],
+    [214, 206, 194],
+    [208, 200, 187],
+    [214, 206, 194],
+    [226, 219, 208],
+    [235, 229, 220],
+    [245, 241, 234],
+  ];
+  return makeTexture((set, size) => {
+    const cell = size / band.length;
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const i = Math.min(band.length - 1, Math.floor(x / cell));
+        const [r, g, b] = band[i];
+        const n = (noise(i, Math.floor(y / cell)) - 0.5) * 5;
+        set(x, y, r + n, g + n, b + n * 0.65);
       }
     }
   });
@@ -143,6 +174,7 @@ export function createTextures() {
     canvas: canvas(),
     plank: plank(),
     floor: floor(),
+    column: column(),
     ceiling: ceiling(),
     exit: exitTile(),
     barrel: barrel(),

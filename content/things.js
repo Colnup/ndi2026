@@ -11,12 +11,13 @@ export const NYAN_URL = "https://upload.wikimedia.org/wikipedia/en/e/ed/Nyan_cat
 
 export function loadThings() {
   return [
-    { kind: "sprite", x: 1.72, z: 4.2, image: "barrel", width: 0.5, height: 0.7 },
-    { kind: "mob", x: 1.28, z: 3.4, yaw: Math.PI, state: "idle", width: 0.55, height: 1 },
+    { kind: "sprite", x: 16.5, z: 3.5, image: "barrel", width: 0.5, height: 0.7 },
+    { kind: "mob", x: 24.5, z: 13.5, yaw: Math.PI, state: "idle", width: 0.55, height: 1 },
     {
       kind: "item",
-      x: 1.5,
-      z: 2.8,
+      id: "nyan",
+      x: 8.5,
+      z: 5.5,
       image: "nyan",
       width: 0.85,
       height: 0.62,
