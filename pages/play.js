@@ -1,6 +1,6 @@
 import { loadImageTexture } from "../content/image.js";
 import { loadMap } from "../content/map.js";
-import { loadThings, mobSheet } from "../content/things.js";
+import { loadThings } from "../content/things.js";
 import { createTextures } from "../content/textures.js";
 import { mountDpad } from "../components/dpad.js";
 import { mountMinimap } from "../components/minimap.js";
@@ -15,7 +15,6 @@ import {
   clearWall,
   createCamera,
   createEngine,
-  createMob,
   createSprite,
   initialYaw,
   move,
@@ -60,14 +59,10 @@ export function mountPlay(root) {
   const world = buildWorld(loadMap());
   const textures = createTextures();
   const engine = createEngine(VIEW_W, VIEW_H);
-  const sheet = mobSheet();
   const things = [];
 
   for (const thing of loadThings()) {
-    const object =
-      thing.kind === "mob"
-        ? createMob({ ...thing, sheet })
-        : createSprite({ ...thing, base: thing.kind === "item" ? PEDESTAL_HEIGHT : 0 });
+    const object = createSprite({ ...thing, base: thing.kind === "item" ? PEDESTAL_HEIGHT : 0 });
     things.push(object);
     engine.add(object);
     if (thing.kind === "item") engine.add(createPedestal(thing));

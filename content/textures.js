@@ -157,31 +157,6 @@ function barrel() {
   });
 }
 
-function mobFrame(bob) {
-  return makeTexture((set, size) => {
-    const cx = (size - 1) / 2;
-    const body = (x, y) => {
-      const dx = (x - cx) / 10;
-      const dy = (y - (18 + bob)) / 9;
-      return dx * dx + dy * dy <= 1;
-    };
-    const head = (x, y) => {
-      const dx = (x - cx) / 14;
-      const dy = (y - (40 + bob)) / 16;
-      return dx * dx + dy * dy <= 1;
-    };
-    for (let y = 0; y < size; y++) {
-      for (let x = 0; x < size; x++) {
-        const arm = y > 30 && y < 48 && x > cx - 22 - bob && x < cx - 12 - bob;
-        const eye = y > 38 && y < 44 && x > cx + 2 && x < cx + 7;
-        if (head(x, y)) set(x, y, eye ? 240 : 168, eye ? 220 : 48, eye ? 64 : 42);
-        else if (body(x, y)) set(x, y, 92, 36, 36);
-        else if (arm) set(x, y, 140, 64, 48);
-      }
-    }
-  });
-}
-
 export function createTextures() {
   return {
     canvas: canvas(),
@@ -192,7 +167,5 @@ export function createTextures() {
     ceiling: ceiling(),
     exit: exitTile(),
     barrel: barrel(),
-    mobIdle0: mobFrame(0),
-    mobIdle1: mobFrame(2),
   };
 }
