@@ -2,6 +2,7 @@ import { loadAtlas } from "../content/image.js";
 import { loadMap } from "../content/map.js";
 import { loadSigns, loadThings } from "../content/things.js";
 import { createTextures } from "../content/textures.js";
+import { throwConfetti } from "../components/confetti.js";
 import { mountDpad } from "../components/dpad.js";
 import { mountMinimap } from "../components/minimap.js";
 import { mountOverlay } from "../components/overlay.js";
@@ -126,8 +127,10 @@ export function mountPlay(root) {
     if (event.button === 0) editAimed();
     if (event.button === 2) readAimed();
   });
+  let finished = false;
   popup.onClose(() => {
     popup.hide();
+    if (!finished && visited.size === catalog.length) return finish();
     begin();
   });
 
@@ -217,6 +220,16 @@ export function mountPlay(root) {
     playing = false;
     popup.show({ ...item.onRightClick, image: icons[item.image] });
     document.exitPointerLock();
+  }
+
+  // Shown once, after closing the last exhibit left to see
+  function finish() {
+    finished = true;
+    popup.show({
+      title: "Bravo, vous avez tout vu !",
+      text: `Les ${catalog.length} œuvres n'ont plus de secret pour vous, pas même celles cachées derrière les planches.\n\nMerci d'avoir pris le temps de flâner avec nous. Grâce à vous, ces souvenirs du futur ne s'effaceront pas : à vous maintenant de le construire.\n\nÀ très bientôt dans notre musée !`,
+    });
+    throwConfetti(stage.element);
   }
 
   function markSeen() {
