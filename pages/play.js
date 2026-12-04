@@ -36,18 +36,38 @@ export function mountPlay(root) {
 
   const minimap = mountMinimap();
 
+  // Help panel under the minimap
+  const panel = document.createElement("div");
+  panel.id = "help";
+  panel.className =
+    "pointer-events-none absolute left-4 top-64 w-72 rounded border-2 border-amber-500 bg-zinc-950/85 px-4 py-3 text-sm";
+
   const status = document.createElement("p");
   status.id = "status";
-  status.className = "pointer-events-none absolute left-4 top-64 text-sm text-zinc-300";
+  status.className = "font-semibold text-amber-400";
 
-  const editHint = document.createElement("p");
-  editHint.className = "pointer-events-none absolute left-4 top-72 max-w-72 text-sm text-zinc-500";
-  editHint.textContent =
-    "Clic gauche : briser une planche proche. Clic droit : lire un objet proche et le marquer comme vu.";
+  const hints = document.createElement("ul");
+  hints.className = "mt-2 space-y-1 text-zinc-300";
+  for (const [key, action] of [
+    ["ZQSD / flèches", "se déplacer"],
+    ["Souris", "regarder"],
+    ["Maj", "courir"],
+    ["Clic gauche", "casser un mur en planches"],
+    ["Clic droit", "lire un objet"],
+    ["Échap", "pause"],
+  ]) {
+    const line = document.createElement("li");
+    const name = document.createElement("span");
+    name.className = "text-amber-500";
+    name.textContent = key;
+    line.append(name, ` : ${action}`);
+    hints.append(line);
+  }
+  panel.append(status, hints);
 
   const registry = mountRegistry();
   const dpad = mountDpad(stage.element);
-  stage.element.append(minimap.canvas, status, editHint, registry.element);
+  stage.element.append(minimap.canvas, panel, registry.element);
   root.append(stage.element);
 
   const overlay = mountOverlay(stage.element);
