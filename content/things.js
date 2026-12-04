@@ -91,7 +91,7 @@ const HUMANITIES = [
   {
     id: "sabre",
     spot: [23, 23],
-    image: "clapperboard",
+    image: "lightsabers",
     title: "Sabre laser",
     text: "Tiré de « Star Wars 14 : Le retour de Palpatine 2 ; il était toujours pas mort ».",
   },
