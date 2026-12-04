@@ -12,10 +12,6 @@ const EXHIBITS = [
 const SPOTS = [
   [2, 2],
   [6, 2],
-  [17, 2],
-  [23, 2],
-  [17, 5],
-  [22, 5],
   [2, 6],
   [6, 6],
   [5, 19],
@@ -97,6 +93,31 @@ const HUMANITIES = [
   },
 ];
 
+// "Le monde de l'informatique", in the green room
+const COMPUTING = [
+  {
+    id: "ipod",
+    spot: [17, 2],
+    image: "music-player",
+    title: "L'iPod",
+    text: "Lancé par Apple en 2001, ce baladeur a mis des milliers de morceaux dans la poche.",
+  },
+  {
+    id: "bitcoin",
+    spot: [23, 2],
+    image: "coin",
+    title: "Pièce Bitcoin",
+    text: "Monnaie numérique décrite en 2008 sous le pseudonyme Satoshi Nakamoto, en service depuis 2009. Elle n'a jamais eu de pièce officielle.",
+  },
+  {
+    id: "claude",
+    spot: [20, 5],
+    image: "chat-bubble",
+    title: "Claude",
+    text: "Assistant d'intelligence artificielle créé par l'entreprise Anthropic, rendu public en 2023.",
+  },
+];
+
 function exhibit(id, [x, z], image, onRightClick) {
   return { kind: "item", id, x: x + 0.5, z: z + 0.5, image, width: 0.6, height: 0.6, onRightClick };
 }
@@ -107,7 +128,7 @@ export function loadThings() {
     const [image, title] = EXHIBITS[index % EXHIBITS.length];
     return exhibit(`item-${index + 1}`, spot, image, { title, text: "Description provisoire." });
   });
-  const themed = [...RELICS, ...HUMANITIES].map(({ id, spot, image, ...info }) => exhibit(id, spot, image, info));
+  const themed = [...RELICS, ...HUMANITIES, ...COMPUTING].map(({ id, spot, image, ...info }) => exhibit(id, spot, image, info));
   return [...permanent, ...themed];
 }
 

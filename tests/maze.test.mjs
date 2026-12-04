@@ -47,7 +47,7 @@ assert.equal(map.grid[22][33].solid, true);
 assert.equal(reachable(map.grid, map.start, { x: Math.floor(panel.x), z: Math.floor(panel.z) }), true);
 
 const things = loadThings();
-assert.equal(things.length, 21);
+assert.equal(things.length, 20);
 assert.equal(new Set(things.map((thing) => thing.id)).size, things.length);
 assert.ok(OFFSETS.plank);
 for (const thing of things) assert.ok(OFFSETS[thing.image], `sprite absent de l’atlas : ${thing.image}`);
