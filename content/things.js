@@ -132,8 +132,8 @@ const ENGINEERING = [
     id: "bras",
     spot: [7, 8],
     image: "bionic-arm",
-    title: "2014 · Le bras bionique DEKA-FAYINN",
-    text: "Autorisé aux États-Unis en mai 2014, il prolonge le geste humain : des capteurs lisent l'activité des muscles, des moteurs exécutent le mouvement.",
+    title: "2036 · Le bras bionique DEKA-FAYINN",
+    text: "Le bras du futur : relié aux nerfs, il obéit à la pensée et rend le sens du toucher à celui qui le porte.",
   },
   {
     id: "copilot",
