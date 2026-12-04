@@ -98,23 +98,30 @@ const COMPUTING = [
   {
     id: "ipod",
     spot: [17, 2],
-    image: "music-player",
+    image: "ipod",
     title: "L'iPod",
     text: "Lancé par Apple en 2001, ce baladeur a mis des milliers de morceaux dans la poche.",
   },
   {
     id: "bitcoin",
     spot: [23, 2],
-    image: "coin",
+    image: "bitcoin",
     title: "Pièce Bitcoin",
     text: "Monnaie numérique décrite en 2008 sous le pseudonyme Satoshi Nakamoto, en service depuis 2009. Elle n'a jamais eu de pièce officielle.",
   },
   {
     id: "claude",
     spot: [20, 5],
-    image: "chat-bubble",
+    image: "claude-logo",
     title: "Claude",
     text: "Assistant d'intelligence artificielle créé par l'entreprise Anthropic, rendu public en 2023.",
+  },
+  {
+    id: "bracelet",
+    spot: [23, 5],
+    image: "holo-band",
+    title: "Le bracelet holographique",
+    text: "L'informatique du futur : un écran projeté au-dessus du poignet, que tout le monde porte à la place du smartphone.",
   },
 ];
 
