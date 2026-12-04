@@ -54,8 +54,8 @@ const HUMANITIES = [
     id: "casque",
     spot: [23, 19],
     image: "vinyl",
-    title: "2013 · Casque jaune de Daft Punk",
-    text: "Le duo français a fait du casque son visage.\nAlbum : Random Access Memories (RAM), 2013.",
+    title: "2013 · Vinyle Get Lucky",
+    text: "Le tube de Daft Punk avec Pharrell Williams et Nile Rodgers.\nAlbum : Random Access Memories (RAM), 2013.",
   },
   {
     id: "buste",
