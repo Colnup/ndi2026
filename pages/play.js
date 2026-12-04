@@ -45,7 +45,8 @@ export function mountPlay(root) {
   status.id = "status";
 
   const hints = document.createElement("ul");
-  const controls = matchMedia("(pointer: coarse)").matches
+  const touchScreen = matchMedia("(pointer: coarse)").matches;
+  const controls = touchScreen
     ? [
         ["Flèches", "marcher et tourner"],
         ["Glisser", "regarder"],
@@ -176,8 +177,9 @@ export function mountPlay(root) {
   function begin() {
     playing = true;
     overlay.hide();
-    // Missing on iOS, refused on other touch screens
-    stage.canvas.requestPointerLock?.()?.catch?.(() => {});
+    // No mouse to capture on touch screens: Firefox for Android grants the lock,
+    // then drops it at the next touch, which paused the visit
+    if (!touchScreen) stage.canvas.requestPointerLock();
   }
 
   function update(dt) {
