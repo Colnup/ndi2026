@@ -37,21 +37,6 @@ function canvas() {
   });
 }
 
-function plank() {
-  return makeTexture((set, size) => {
-    const board = 8;
-    for (let y = 0; y < size; y++) {
-      for (let x = 0; x < size; x++) {
-        const seam = x % board === 0;
-        const grain = Math.sin((y + x * 0.15) * 0.55) * 7;
-        const n = noise(x, y);
-        if (seam) set(x, y, 108, 82, 52);
-        else set(x, y, 176 + grain + n * 8, 132 + grain * 0.5 + n * 4, 78);
-      }
-    }
-  });
-}
-
 function floor() {
   return makeTexture((set, size) => {
     const board = 16;
@@ -163,7 +148,7 @@ function barrel() {
 export function createTextures() {
   return {
     canvas: canvas(),
-    plank: plank(),
+    plank: canvas(), // until the atlas is decoded
     floor: floor(),
     column: column(),
     plinth: plinth(),

@@ -17,18 +17,26 @@ export function mountPopup(parent) {
   const text = document.createElement("p");
   text.className = "mt-3 whitespace-pre-line leading-relaxed text-zinc-300";
 
+  const link = document.createElement("a");
+  link.className = "mt-4 block text-amber-400 underline hover:text-amber-300";
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+
   const button = document.createElement("button");
   button.type = "button";
   button.className =
     "mt-6 rounded bg-amber-500 px-4 py-2 text-sm font-semibold text-zinc-950 hover:bg-amber-400";
   button.textContent = "Fermer";
 
-  card.append(image, title, text, button);
+  card.append(image, title, text, link, button);
   element.append(card);
   parent.append(element);
 
   return {
-    show({ title: nextTitle, text: nextText, image: src }) {
+    show({ title: nextTitle, text: nextText, image: src, link: next }) {
+      link.textContent = next?.label ?? "";
+      link.href = next?.url ?? "";
+      link.classList.toggle("hidden", !next);
       title.textContent = nextTitle;
       text.textContent = nextText;
       image.src = src ?? "";

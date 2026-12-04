@@ -47,15 +47,20 @@ assert.equal(map.grid[22][33].solid, true);
 assert.equal(reachable(map.grid, map.start, { x: Math.floor(panel.x), z: Math.floor(panel.z) }), true);
 
 const things = loadThings();
-assert.equal(things.length, 20);
+assert.equal(things.length, 22);
+assert.ok(OFFSETS.plank);
 for (const thing of things) assert.ok(OFFSETS[thing.image], `sprite absent de l’atlas : ${thing.image}`);
-for (const thing of things) {
-  const cell = { x: Math.floor(thing.x), z: Math.floor(thing.z) };
-  assert.equal(map.grid[cell.z][cell.x].solid, false, thing.id);
-  assert.equal(reachable(map.grid, map.start, cell), true, thing.id);
-}
-assert.deepEqual(map.grid[0][0].tint, [136, 0, 21]);
-assert.deepEqual(map.grid[0][20].tint, [34, 177, 76]);
+// The orange room is an easter egg behind a breakable plank wall
+const cellOf = (thing) => ({ x: Math.floor(thing.x), z: Math.floor(thing.z) });
+const inSecretRoom = (thing) => thing.x < 13 && thing.z > 12;
+assert.equal(map.grid[11][4].breakable, true);
+assert.equal(things.filter(inSecretRoom).length, 4);
+for (const thing of things) assert.equal(reachable(map.grid, map.start, cellOf(thing)), !inSecretRoom(thing), thing.id);
+const opened = loadMap();
+assert.equal(clearWall(opened.grid, 4, 11), true);
+for (const thing of things) assert.equal(reachable(opened.grid, opened.start, cellOf(thing)), true, thing.id);
+assert.deepEqual(map.grid[0][0].tint, [138, 84, 90]);
+assert.deepEqual(map.grid[0][20].tint, [116, 150, 124]);
 
 const cam = createCamera(1.5, 1.5, 0);
 assert.equal(blocked(map.grid, 0.5, 1.5, 0.18), true);
