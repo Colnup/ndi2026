@@ -14,7 +14,7 @@ const RELICS = [
     spot: [42, 17],
     image: "cowboy-boot",
     title: "19 mars 2027",
-    text: "Chuck Norris a fini son combat combattre la mort et est revenu parmi nous. Enfin, il l'a fini dès le premier jour. Il a simplement pris 364 jours de vacances juste après.",
+    text: "Chuck Norris a fini de combattre la mort et est revenu parmi nous. Enfin, il l'a fini dès le premier jour. Il a simplement pris 364 jours de vacances juste après.",
   },
   {
     id: "globe",
@@ -80,14 +80,14 @@ const COMPUTING = [
     spot: [17, 2],
     image: "apple-logo",
     title: "2007 · L'iPhone",
-    text: "«An Ipod, a phone, an internet comunicator. An IPOD, a PHONE, an INTERNET COMUNICATOR» - speech légendaire de Steeve Jobs.\n\nPremier smartphone, appareil qui changea la face du monde.",
+    text: "«An iPod, a phone, an Internet communicator. An IPOD, a PHONE, an INTERNET COMMUNICATOR» - speech légendaire de Steve Jobs.\n\nLe smartphone qui changea la face du monde.",
   },
   {
     id: "bitcoin",
     spot: [23, 2],
     image: "bitcoin",
     title: "2009 · Pièce Bitcoin",
-    text: "Monnaie numérique décrite en 2008 sous le pseudonyme Satoshi Nakamoto. A ce jour, nous ne savons toujours pas qui était la personne derrière ce pseudo.",
+    text: "Monnaie numérique décrite en 2008 sous le pseudonyme Satoshi Nakamoto. À ce jour, nous ne savons toujours pas qui était la personne derrière ce pseudo.",
   },
   {
     id: "claude",
@@ -112,7 +112,7 @@ const ENGINEERING = [
     spot: [2, 2],
     image: "concrete-slab",
     title: "2015 · Le béton qui se répare tout seul",
-    text: "À Delft, Henk Jonkers intègre au béton des bactéries qui rebouchent les fissures. Un certain M. Marrec en serait encore jaloux",
+    text: "À Delft, Henk Jonkers intègre au béton des bactéries qui rebouchent les fissures. Un certain M. Marrec en serait encore jaloux.",
   },
   {
     id: "pont",
