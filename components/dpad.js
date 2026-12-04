@@ -5,7 +5,7 @@ function paint(key, on) {
   key.dataset.active = on ? "true" : "false";
 }
 
-export function mountDpad(parent) {
+export function mountDpad(parent, press) {
   const element = document.createElement("div");
   element.id = "dpad";
 
@@ -14,6 +14,9 @@ export function mountDpad(parent) {
     const key = document.createElement("div");
     key.dataset.dir = arrow;
     paint(key, false);
+    const code = "Arrow" + arrow[0].toUpperCase() + arrow.slice(1);
+    key.onpointerdown = () => press(code, true);
+    key.onpointerup = key.onpointercancel = key.onpointerleave = () => press(code, false);
     keys[arrow] = key;
     element.append(key);
   }

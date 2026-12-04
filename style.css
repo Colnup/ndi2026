@@ -71,3 +71,19 @@ button { font: inherit; letter-spacing: inherit; color: inherit; background: non
 [data-dir="left"] { grid-area: 2 / 1; }
 [data-dir="down"] { grid-area: 2 / 2; }
 [data-dir="right"] { grid-area: 2 / 3; }
+
+/* Touch screens */
+#view, #dpad { touch-action: none; -webkit-touch-callout: none; }
+@media (orientation: portrait) { #view { object-fit: cover; } }
+@media (pointer: coarse) {
+  #dpad { pointer-events: auto; left: 1rem; right: auto; }
+  #minimap { width: 9rem; height: 7rem; }
+  #registry { font-size: 1rem; padding: .5rem .75rem; }
+  #help { top: 8.5rem; width: 13rem; font-size: .75rem; line-height: 1rem; padding: .5rem .75rem; }
+  /* No mouse to draw: the sight itself lights up when something can be touched */
+  #interact { display: none; }
+  #stage:has(#interact:not(.off)) #crosshair { background: #facc15; }
+}
+@media (pointer: coarse) and (orientation: landscape) {
+  #help { top: 1rem; left: 11rem; }
+}

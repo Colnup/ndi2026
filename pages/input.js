@@ -38,6 +38,14 @@ export function createInput(canvas) {
 
   return {
     held,
+    // On-screen arrows and finger drags stand in for the keyboard and the mouse
+    press(code, down) {
+      if (down) keys.add(code);
+      else keys.delete(code);
+    },
+    turn(pixels) {
+      look += pixels;
+    },
     consumeLook() {
       const value = look;
       look = 0;

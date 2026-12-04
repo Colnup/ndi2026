@@ -45,14 +45,21 @@ export function mountPlay(root) {
   status.id = "status";
 
   const hints = document.createElement("ul");
-  for (const [key, action] of [
-    ["ZQSD / flèches", "se déplacer"],
-    ["Souris", "regarder"],
-    ["Maj", "courir"],
-    ["Clic gauche", "casser un mur en planches"],
-    ["Clic droit", "lire un objet"],
-    ["Échap", "pause"],
-  ]) {
+  const controls = matchMedia("(pointer: coarse)").matches
+    ? [
+        ["Flèches", "marcher et tourner"],
+        ["Glisser", "regarder"],
+        ["Toucher", "lire un objet ou casser des planches"],
+      ]
+    : [
+        ["ZQSD / flèches", "se déplacer"],
+        ["Souris", "regarder"],
+        ["Maj", "courir"],
+        ["Clic gauche", "casser un mur en planches"],
+        ["Clic droit", "lire un objet"],
+        ["Échap", "pause"],
+      ];
+  for (const [key, action] of controls) {
     const line = document.createElement("li");
     const name = document.createElement("span");
     name.textContent = key;
@@ -62,7 +69,7 @@ export function mountPlay(root) {
   panel.append(status, hints);
 
   const registry = mountRegistry();
-  const dpad = mountDpad(stage.element);
+  const dpad = mountDpad(stage.element, (code, down) => input.press(code, down));
   stage.element.append(minimap.canvas, panel, registry.element);
   root.append(stage.element);
 
@@ -122,6 +129,27 @@ export function mountPlay(root) {
     if (event.button === 0) editAimed();
     if (event.button === 2) readAimed();
   });
+  // Touch screens: drag to look around, tap to read or break
+  let finger = null;
+  const tracked = (event) => [...event.changedTouches].find((touch) => touch.identifier === finger?.id);
+  stage.canvas.ontouchstart = (event) => {
+    event.preventDefault(); // no emulated mouse events
+    const touch = event.changedTouches[0];
+    finger = { id: touch.identifier, x: touch.clientX, travel: 0 };
+  };
+  stage.canvas.ontouchmove = (event) => {
+    const touch = tracked(event);
+    if (!touch) return;
+    input.turn((finger.x - touch.clientX) * 2);
+    finger.travel += Math.abs(touch.clientX - finger.x);
+    finger.x = touch.clientX;
+  };
+  stage.canvas.ontouchend = (event) => {
+    if (!tracked(event) || finger.travel > 8 || !playing) return;
+    if (aimed()) readAimed();
+    else editAimed();
+  };
+
   let finished = false;
   popup.onClose(() => {
     popup.hide();
@@ -148,7 +176,8 @@ export function mountPlay(root) {
   function begin() {
     playing = true;
     overlay.hide();
-    stage.canvas.requestPointerLock();
+    // Missing on iOS, refused on other touch screens
+    stage.canvas.requestPointerLock?.()?.catch?.(() => {});
   }
 
   function update(dt) {
@@ -214,7 +243,7 @@ export function mountPlay(root) {
     }
     playing = false;
     popup.show({ ...item.onRightClick, image: icons[item.image] });
-    document.exitPointerLock();
+    document.exitPointerLock?.();
   }
 
   // Shown once, after closing the last exhibit left to see
