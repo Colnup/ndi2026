@@ -148,14 +148,14 @@ const ENGINEERING = [
     spot: [12, 5],
     image: "board-pnp",
     title: "1er janvier 2042",
-    text: "On a résolu P=NP, y'a plus la faim dans le monde, y'a plus la guerre, tout le monde s'entend.",
+    text: "La réponse à presque tout nous est parvenue : on a résolu P=NP, y'a plus la faim dans le monde, y'a plus la guerre, tout le monde s'entend.",
   },
   {
     id: "pnp-deresolu",
     spot: [12, 6],
     image: "board-not-pnp",
     title: "1er janvier 2043",
-    text: "Y'a re la guerre dans le monde, y'a re la faim, tout le monde s'entend plus, on a dé-résolu P=NP.",
+    text: "La réponse à preque tout est repartie : y'a re la guerre dans le monde, y'a re la faim, tout le monde s'entend plus, on a dé-résolu P=NP.",
   },
 ];
 
