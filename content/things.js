@@ -1,4 +1,12 @@
-const NYAN_URL = "https://upload.wikimedia.org/wikipedia/en/e/ed/Nyan_cat_250px_frame.PNG";
+// Sprite names are the file names in assets/, without the size suffix
+const EXHIBITS = [
+  ["golden-goblet", "Calice"],
+  ["longsword", "Épée"],
+  ["nyan-cat", "Nyan Cat"],
+  ["red-gift-box-with-gold-bow", "Cadeau"],
+  ["tiktok", "TikTok"],
+  ["wooden-treasure-chest", "Coffre"],
+];
 
 // Map cells [x, z] of the red dots in the layout drawing
 const SPOTS = [
@@ -24,19 +32,19 @@ const SPOTS = [
   [41, 24],
 ];
 
+// Exhibits repeat over the spots until each one gets its final object
 export function loadThings() {
-  return SPOTS.map(([x, z], index) => ({
-    kind: "item",
-    id: `item-${index + 1}`,
-    x: x + 0.5,
-    z: z + 0.5,
-    image: "nyan",
-    width: 0.85,
-    height: 0.62,
-    onRightClick: {
-      title: `Nyan Cat ${index + 1}`,
-      text: "Objet provisoire, à remplacer.",
-      image: NYAN_URL,
-    },
-  }));
+  return SPOTS.map(([x, z], index) => {
+    const [image, title] = EXHIBITS[index % EXHIBITS.length];
+    return {
+      kind: "item",
+      id: `item-${index + 1}`,
+      x: x + 0.5,
+      z: z + 0.5,
+      image,
+      width: 0.6,
+      height: 0.6,
+      onRightClick: { title, text: "Description provisoire." },
+    };
+  });
 }

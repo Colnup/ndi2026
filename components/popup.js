@@ -7,7 +7,7 @@ export function mountPopup(parent) {
   card.className = "w-full max-w-md rounded-lg border border-zinc-700 bg-zinc-900 px-6 py-6 text-center";
 
   const image = document.createElement("img");
-  image.className = "mx-auto max-h-48 w-auto";
+  image.className = "mx-auto h-32 w-32 [image-rendering:pixelated]";
   image.alt = "";
   image.draggable = false;
 

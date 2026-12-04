@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { loadMap } from "../content/map.js";
 import { loadThings } from "../content/things.js";
+import { OFFSETS } from "../content/atlas.generated.js";
 import { createCamera } from "../engine/camera.js";
 import { blocked, move } from "../engine/collision.js";
 import { aimSprite } from "../engine/objects/aim.js";
@@ -43,6 +44,7 @@ assert.equal(reachable(map.grid, map.start, map.exit), true);
 
 const things = loadThings();
 assert.equal(things.length, 20);
+for (const thing of things) assert.ok(OFFSETS[thing.image], `sprite absent de l’atlas : ${thing.image}`);
 for (const thing of things) {
   const cell = { x: Math.floor(thing.x), z: Math.floor(thing.z) };
   assert.equal(map.grid[cell.z][cell.x].solid, false, thing.id);

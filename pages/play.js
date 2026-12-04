@@ -1,4 +1,4 @@
-import { loadImageTexture } from "../content/image.js";
+import { loadAtlas } from "../content/image.js";
 import { loadMap } from "../content/map.js";
 import { loadThings } from "../content/things.js";
 import { createTextures } from "../content/textures.js";
@@ -63,15 +63,15 @@ export function mountPlay(root) {
     things.push(object);
     engine.add(object);
     if (thing.kind === "item") engine.add(createPedestal(thing));
-    const src = thing.onRightClick?.image;
-    if (src && thing.image) {
-      loadImageTexture(src)
-        .then((tex) => {
-          textures[thing.image] = tex;
-        })
-        .catch(() => {});
-    }
   }
+
+  let icons = {};
+  loadAtlas()
+    .then((atlas) => {
+      Object.assign(textures, atlas.textures);
+      icons = atlas.urls;
+    })
+    .catch((error) => console.error("Atlas impossible à charger", error));
 
   const input = createInput(stage.canvas);
   const seen = world.grid.map((row) => row.map(() => false));
@@ -208,7 +208,7 @@ export function mountPlay(root) {
       registry.draw(catalog, visited);
     }
     playing = false;
-    popup.show(item.onRightClick);
+    popup.show({ ...item.onRightClick, image: icons[item.image] });
     document.exitPointerLock();
   }
 

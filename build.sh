@@ -3,6 +3,7 @@
 set -eu
 B=node_modules/.bin
 mkdir -p out
+node tools/atlas.mjs
 $B/esbuild pages/app.js --bundle --format=esm --outfile=out/bundle.js
 $B/tailwindcss -i tailwind.css -o out/tailwind.css --minify
 node build.mjs

@@ -1,26 +1,30 @@
 import { pack } from "../engine/render/color.js";
+import { ATLAS_URL, OFFSETS, TILE } from "./atlas.generated.js";
 
-export function loadImageTexture(url) {
-  return new Promise((resolve, reject) => {
-    const image = new Image();
-    image.crossOrigin = "anonymous";
-    image.onload = () => {
-      const width = image.naturalWidth;
-      const height = image.naturalHeight;
-      const canvas = document.createElement("canvas");
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext("2d", { willReadFrequently: true });
-      ctx.drawImage(image, 0, 0);
-      const pixels = ctx.getImageData(0, 0, width, height).data;
-      const data = new Uint32Array(width * height);
-      for (let i = 0; i < data.length; i++) {
-        const offset = i * 4;
-        data[i] = pack(pixels[offset], pixels[offset + 1], pixels[offset + 2], pixels[offset + 3]);
-      }
-      resolve({ data, size: width, width, height });
-    };
-    image.onerror = () => reject(new Error(`Image impossible à charger : ${url}`));
-    image.src = url;
-  });
+// Cuts the atlas into one renderer texture and one <img> URL per sprite
+export async function loadAtlas() {
+  const atlas = new Image();
+  atlas.src = ATLAS_URL;
+  await atlas.decode();
+
+  const canvas = document.createElement("canvas");
+  canvas.width = TILE;
+  canvas.height = TILE;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+
+  const textures = {};
+  const urls = {};
+  for (const [name, [x, y]] of Object.entries(OFFSETS)) {
+    ctx.clearRect(0, 0, TILE, TILE);
+    ctx.drawImage(atlas, x, y, TILE, TILE, 0, 0, TILE, TILE);
+    const pixels = ctx.getImageData(0, 0, TILE, TILE).data;
+    const data = new Uint32Array(TILE * TILE);
+    for (let i = 0; i < data.length; i++) {
+      const offset = i * 4;
+      data[i] = pack(pixels[offset], pixels[offset + 1], pixels[offset + 2], pixels[offset + 3]);
+    }
+    textures[name] = { data, size: TILE, width: TILE, height: TILE };
+    urls[name] = canvas.toDataURL();
+  }
+  return { textures, urls };
 }
