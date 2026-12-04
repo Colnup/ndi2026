@@ -142,7 +142,7 @@ die:    push 60
 
 sigact:  dq die, 0x04000000, die, 0
 addr:    dw 2
-         db 0x1f, 0x90          ; port 8080
+         db 0x00, 0x50          ; port 80
          dd 0, 0, 0
 one:     dd 1
 timeout: dq 2, 0

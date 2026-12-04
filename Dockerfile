@@ -13,5 +13,5 @@ COPY --from=build /app/out/index.html /index.html
 FROM scratch
 COPY --from=build /app/server /s
 USER 65534
-EXPOSE 8080
+EXPOSE 80
 ENTRYPOINT ["/s"]
