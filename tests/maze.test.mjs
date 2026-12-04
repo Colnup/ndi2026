@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { loadMap } from "../content/map.js";
+import { loadThings } from "../content/things.js";
 import { createCamera } from "../engine/camera.js";
 import { blocked, move } from "../engine/collision.js";
 import { aimSprite } from "../engine/objects/aim.js";
@@ -11,8 +12,8 @@ import { clearWall, raycastGrid } from "../engine/edit.js";
 import { buildWorld } from "../engine/world.js";
 
 const map = loadMap();
-assert.equal(map.width, 41);
-assert.equal(map.height, 30);
+assert.equal(map.width, 46);
+assert.equal(map.height, 32);
 for (const row of map.grid) assert.equal(row.length, map.width);
 
 const world = buildWorld(map);
@@ -39,6 +40,16 @@ function reachable(grid, start, exit) {
 }
 
 assert.equal(reachable(map.grid, map.start, map.exit), true);
+
+const things = loadThings();
+assert.equal(things.length, 20);
+for (const thing of things) {
+  const cell = { x: Math.floor(thing.x), z: Math.floor(thing.z) };
+  assert.equal(map.grid[cell.z][cell.x].solid, false, thing.id);
+  assert.equal(reachable(map.grid, map.start, cell), true, thing.id);
+}
+assert.deepEqual(map.grid[0][0].tint, [136, 0, 21]);
+assert.deepEqual(map.grid[0][20].tint, [34, 177, 76]);
 
 const cam = createCamera(1.5, 1.5, 0);
 assert.equal(blocked(map.grid, 0.5, 1.5, 0.18), true);
@@ -111,7 +122,7 @@ const side = createCamera(1.5, 2.5, Math.PI / 2);
 renderFrame(world, side, textures, view);
 const covered = view.buf.slice();
 renderFrame(world, side, textures, view, [
-  createSprite({ x: 6.5, z: 2.5, image: "mark", width: 0.4, height: 0.8 }),
+  createSprite({ x: 12.5, z: 2.5, image: "mark", width: 0.4, height: 0.8 }),
 ]);
 assert.equal(differ(covered, view.buf), 0);
 
@@ -129,23 +140,28 @@ renderFrame(world, cam, textures, view, [
 const stacked = view.buf[(100 * 320) + 160];
 assert.ok((stacked & 255) > (stacked >>> 16 & 255));
 
-const cast = raycastGrid(map.grid, 1.5, 1.5, 0, 1);
+const room = loadMap([
+  "#######",
+  "#S....#",
+  "#.PP..#",
+  "#...C.#",
+  "#....E#",
+  "#######",
+]);
+const roomWorld = buildWorld(room);
+const cast = raycastGrid(room.grid, 1.5, 1.5, 0, 1);
 assert.deepEqual(cast.ahead, { x: 1, z: 2 });
-assert.deepEqual(cast.hit, { x: 1, z: 8 });
-assert.equal(map.grid[4][5].texture, "column");
-assert.deepEqual(map.grid[4][5].tint, [255, 214, 220]);
-assert.equal(map.grid[9][5].tint, null);
-assert.deepEqual(map.grid[2][2].tint, [255, 214, 220]);
-assert.equal(map.grid[2][2].texture, "plank");
-assert.equal(map.grid[2][2].breakable, true);
-assert.equal(map.grid[2][3].breakable, false);
-assert.equal(clearWall(map.grid, 2, 3), false);
-assert.equal(map.grid[2][3].solid, true);
-assert.ok(world.faces.some((face) => face.texture === "plank" && face.ax === 2 && face.az === 2));
-assert.equal(clearWall(map.grid, 2, 2), true);
-assert.equal(map.grid[2][2].solid, false);
-world.faces = buildWorld(world).faces;
-assert.equal(world.faces.some((face) => face.texture === "plank" && face.ax === 2 && face.az === 2), false);
+assert.deepEqual(cast.hit, { x: 1, z: 5 });
+assert.equal(room.grid[3][4].texture, "column");
+assert.equal(room.grid[2][2].breakable, true);
+assert.equal(room.grid[3][4].breakable, false);
+assert.equal(clearWall(room.grid, 4, 3), false);
+assert.equal(room.grid[3][4].solid, true);
+const plankAt = (face) => face.texture === "plank" && face.ax === 2 && face.az === 2;
+assert.ok(roomWorld.faces.some(plankAt));
+assert.equal(clearWall(room.grid, 2, 2), true);
+assert.equal(room.grid[2][2].solid, false);
+assert.equal(buildWorld(roomWorld).faces.some(plankAt), false);
 
 const nyan = createSprite({
   x: 1.5,
