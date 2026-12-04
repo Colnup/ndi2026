@@ -94,7 +94,7 @@ export function loadSigns() {
       width: 0.9,
       onRightClick: {
         title: "Orientation",
-        text: "Expo permanente à gauche, univers des 40 dernières années.\nÀ droite expo temporaire \"reliques d'internet\"",
+        text: "Vous trouverez l'exposition permanente à gauche, un univers des 40 dernières années.\n\nÀ votre droite, notre exposition temporaire \"reliques d'internet\"",
       },
     },
   ];
