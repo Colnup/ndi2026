@@ -10,10 +10,6 @@ const EXHIBITS = [
 
 // Map cells [x, z]
 const SPOTS = [
-  [2, 2],
-  [6, 2],
-  [2, 6],
-  [6, 6],
   [5, 19],
   [9, 19],
   [5, 23],
@@ -125,6 +121,38 @@ const COMPUTING = [
   },
 ];
 
+// Engineering, in the burgundy room
+const ENGINEERING = [
+  {
+    id: "dalle",
+    spot: [2, 2],
+    image: "concrete-slab",
+    title: "Dalle en béton précontraint",
+    text: "Des câbles d'acier tendus compriment le béton avant sa mise en charge : il porte plus loin avec moins de matière. Eugène Freyssinet en a fait breveter le principe en 1928.",
+  },
+  {
+    id: "pont",
+    spot: [6, 2],
+    image: "bridge",
+    title: "Pont Jacques Chaban-Delmas",
+    text: "Pont levant sur la Garonne, à Bordeaux, inauguré en 2013. Sa travée centrale monte entre quatre pylônes pour laisser passer les grands navires.",
+  },
+  {
+    id: "ascenseur",
+    spot: [2, 6],
+    image: "moon-elevator",
+    title: "L'ascenseur vers la Lune",
+    text: "Pièce venue du futur : une cabine grimpe le long d'un câble tendu vers la Lune. Prochain arrêt dans 384 000 km.",
+  },
+  {
+    id: "bras",
+    spot: [6, 6],
+    image: "bionic-arm",
+    title: "Bras robot bionique",
+    text: "Il prolonge le geste humain : des capteurs lisent l'activité des muscles, des moteurs exécutent le mouvement.",
+  },
+];
+
 function exhibit(id, [x, z], image, onRightClick) {
   return { kind: "item", id, x: x + 0.5, z: z + 0.5, image, width: 0.6, height: 0.6, onRightClick };
 }
@@ -135,7 +163,7 @@ export function loadThings() {
     const [image, title] = EXHIBITS[index % EXHIBITS.length];
     return exhibit(`item-${index + 1}`, spot, image, { title, text: "Description provisoire." });
   });
-  const themed = [...RELICS, ...HUMANITIES, ...COMPUTING].map(({ id, spot, image, ...info }) => exhibit(id, spot, image, info));
+  const themed = [...RELICS, ...HUMANITIES, ...COMPUTING, ...ENGINEERING].map(({ id, spot, image, ...info }) => exhibit(id, spot, image, info));
   return [...permanent, ...themed];
 }
 
