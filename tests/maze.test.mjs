@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { loadMap } from "../content/map.js";
 import { loadThings } from "../content/things.js";
 import { OFFSETS } from "../content/atlas.generated.js";
-import { createCamera } from "../engine/camera.js";
+import { basis, createCamera, toCamera } from "../engine/camera.js";
 import { blocked, move } from "../engine/collision.js";
 import { aimSprite } from "../engine/objects/aim.js";
 import { createSprite } from "../engine/objects/sprite.js";
@@ -195,5 +195,10 @@ for (let i = 0; i < view.buf.length; i++) {
 }
 assert.ok(low > 0);
 assert.ok(low > high);
+
+// Same handedness as the minimap (z points down): facing south, west is on the right
+assert.ok(toCamera(-1, 1, createCamera(0, 0, 0), basis(0)).cx > 0);
+// Facing east, south is on the right
+assert.ok(toCamera(1, 1, createCamera(0, 0, Math.PI / 2), basis(Math.PI / 2)).cx > 0);
 
 console.log(`ok — ${world.faces.length} faces, départ (${map.start.x},${map.start.z}), sortie (${map.exit.x},${map.exit.z})`);

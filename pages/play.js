@@ -142,9 +142,10 @@ export function mountPlay(root) {
   }
 
   function update(dt) {
-    if (input.held("ArrowLeft")) cam.yaw -= 1.7 * dt;
-    if (input.held("ArrowRight")) cam.yaw += 1.7 * dt;
-    cam.yaw += input.consumeLook() * 0.0022;
+    // Yaw grows counter-clockwise on the map: turning right lowers it
+    if (input.held("ArrowLeft")) cam.yaw += 1.7 * dt;
+    if (input.held("ArrowRight")) cam.yaw -= 1.7 * dt;
+    cam.yaw -= input.consumeLook() * 0.0022;
 
     const pad = input.pad();
     const b = basis(cam.yaw);

@@ -8,8 +8,8 @@ export function basis(yaw) {
   const cos = Math.cos(yaw);
   const sin = Math.sin(yaw);
   return {
-    rx: cos,
-    rz: -sin,
+    rx: -cos,
+    rz: sin,
     fx: sin,
     fz: cos,
   };
