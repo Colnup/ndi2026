@@ -61,7 +61,11 @@ button { font: inherit; letter-spacing: inherit; color: inherit; background: non
 #help span { color: #f59e0b; }
 #registry { right: 1rem; top: 1rem; border-radius: .25rem; border: 1px solid #27272a; background: rgb(24 24 27 / .9); padding: 1rem 1.25rem; font-size: 1.5rem; line-height: 2rem; font-weight: 600; }
 #dpad { right: 2rem; bottom: 2rem; display: grid; grid-template: repeat(2, 1fr) / repeat(3, 1fr); gap: .5rem; }
-#dpad div { display: flex; align-items: center; justify-content: center; width: 4rem; height: 4rem; border-radius: .5rem; border: 1px solid #3f3f46; background: rgb(24 24 27 / .8); font-size: 1.875rem; line-height: 2.25rem; color: #71717a; }
+#dpad div { display: flex; align-items: center; justify-content: center; width: 4rem; height: 4rem; border-radius: .5rem; border: 1px solid #3f3f46; background: rgb(24 24 27 / .8); color: #71717a; }
+#dpad div::before { content: ""; width: 1.4rem; height: 1.25rem; background: currentColor; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+#dpad [data-dir="left"]::before { transform: rotate(-90deg); }
+#dpad [data-dir="down"]::before { transform: rotate(180deg); }
+#dpad [data-dir="right"]::before { transform: rotate(90deg); }
 #dpad [data-active="true"] { border: 0; background: #fbbf24; color: #09090b; box-shadow: 0 10px 15px -3px rgb(245 158 11 / .4), 0 4px 6px -4px rgb(245 158 11 / .4); }
 [data-dir="up"] { grid-area: 1 / 2; }
 [data-dir="left"] { grid-area: 2 / 1; }

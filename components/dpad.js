@@ -1,9 +1,5 @@
-const ARROWS = [
-  { dir: "up", glyph: "▲" },
-  { dir: "left", glyph: "◀" },
-  { dir: "down", glyph: "▼" },
-  { dir: "right", glyph: "▶" },
-];
+// The arrows are drawn by style.css: ◀ and ▶ turn into emojis on some systems
+const ARROWS = ["up", "left", "down", "right"];
 
 function paint(key, on) {
   key.dataset.active = on ? "true" : "false";
@@ -16,17 +12,16 @@ export function mountDpad(parent) {
   const keys = {};
   for (const arrow of ARROWS) {
     const key = document.createElement("div");
-    key.dataset.dir = arrow.dir;
-    key.textContent = arrow.glyph;
+    key.dataset.dir = arrow;
     paint(key, false);
-    keys[arrow.dir] = key;
+    keys[arrow] = key;
     element.append(key);
   }
   parent.append(element);
 
   return {
     set(state) {
-      for (const arrow of ARROWS) paint(keys[arrow.dir], Boolean(state[arrow.dir]));
+      for (const arrow of ARROWS) paint(keys[arrow], Boolean(state[arrow]));
     },
   };
 }
