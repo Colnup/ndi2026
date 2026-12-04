@@ -47,7 +47,7 @@ assert.equal(map.grid[22][33].solid, true);
 assert.equal(reachable(map.grid, map.start, { x: Math.floor(panel.x), z: Math.floor(panel.z) }), true);
 
 const things = loadThings();
-assert.equal(things.length, 21);
+assert.equal(things.length, 23);
 assert.equal(new Set(things.map((thing) => thing.id)).size, things.length);
 assert.ok(OFFSETS.plank);
 for (const thing of things) assert.ok(OFFSETS[thing.image], `sprite absent de l’atlas : ${thing.image}`);
@@ -133,7 +133,7 @@ const side = createCamera(1.5, 2.5, Math.PI / 2);
 renderFrame(world, side, textures, view);
 const covered = view.buf.slice();
 renderFrame(world, side, textures, view, [
-  createSprite({ x: 12.5, z: 2.5, image: "mark", width: 0.4, height: 0.8 }),
+  createSprite({ x: 17.5, z: 2.5, image: "mark", width: 0.4, height: 0.8 }),
 ]);
 assert.equal(differ(covered, view.buf), 0);
 
