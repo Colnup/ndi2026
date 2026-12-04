@@ -3,8 +3,6 @@ export function mountMinimap() {
   canvas.id = "minimap";
   canvas.width = 410;
   canvas.height = 310;
-  canvas.className =
-    "pointer-events-none absolute left-4 top-4 h-56 w-72 rounded border border-zinc-800 bg-zinc-900";
   const ctx = canvas.getContext("2d");
 
   return {

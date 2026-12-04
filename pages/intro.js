@@ -8,21 +8,18 @@ const COPY = [
 export function mountIntro(root, onEnter) {
   const page = document.createElement("main");
   page.id = "intro";
-  // my-auto centres the page and still lets it scroll on short screens
-  page.className = "mx-auto my-auto flex w-full max-w-2xl flex-col px-6 py-10";
 
   const kicker = document.createElement("p");
-  kicker.className = "text-xs uppercase tracking-[0.22em] text-amber-500";
+  kicker.className = "kicker";
   kicker.textContent = "Les réussites de l'Humanité · 2006 – 2046";
 
   const title = document.createElement("h1");
-  title.className = "mt-2 text-4xl font-semibold tracking-tight";
   title.textContent = "Bienvenue dans notre musée !";
 
   page.append(kicker, title);
   for (const paragraph of COPY) {
     const block = document.createElement("p");
-    block.className = "mt-4 leading-relaxed text-zinc-300";
+    block.className = "prose";
     block.textContent = paragraph;
     page.append(block);
   }
@@ -30,8 +27,7 @@ export function mountIntro(root, onEnter) {
   const button = document.createElement("button");
   button.type = "button";
   button.id = "enter";
-  button.className =
-    "mt-8 w-fit rounded bg-amber-500 px-4 py-2 text-sm font-semibold text-zinc-950 hover:bg-amber-400";
+  button.className = "btn";
   button.textContent = "Commencer la visite";
   button.addEventListener("click", onEnter);
   page.append(button);

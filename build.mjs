@@ -1,13 +1,13 @@
-// index.html + the modules and Tailwind classes it uses -> out/index.html
+// index.html + the bundled modules and style.css -> out/index.html
 import { readFileSync, writeFileSync } from "node:fs";
 import { minify as minifyJs } from "terser";
 import { minify as minifyHtml } from "html-minifier-terser";
+import { Packer } from "roadroller";
 
 const read = (path) => readFileSync(path, "utf8").trim();
 
-const js = (await minifyJs(read("out/bundle.js"), { module: true, compress: { passes: 3 } })).code
-  .replace(/<\/script/gi, "<\\/script");
-const css = read("out/tailwind.css");
+const js = (await minifyJs(read("out/bundle.js"), { module: true, compress: { passes: 3 } })).code;
+const css = read("out/style.css");
 
 // Fails the build if index.html no longer has the expected tag
 function swap(html, pattern, replacement) {
@@ -15,26 +15,38 @@ function swap(html, pattern, replacement) {
   return html.replace(pattern, () => replacement);
 }
 
-let html = read("index.html");
-// Tailwind goes first so that the page's own <style> still overrides it
-html = swap(html, /<script src="https:\/\/cdn\.tailwindcss\.com"><\/script>/, `<style>${css}</style>`);
-html = swap(html, /<script type="module" src="pages\/app\.js"><\/script>/, `<script type=module>${js}</script>`);
+// The style travels inside the script so that Roadroller compresses both together
+const style = JSON.stringify(`<style>${css}</style>`);
+const app = `(()=>{"use strict";document.head.insertAdjacentHTML("beforeend",${style});${js}})()`;
 
-const page = await minifyHtml(html, {
+let html = read("index.html");
+html = swap(html, /<link rel="stylesheet" href="style\.css" \/>/, "");
+html = swap(html, /<script type="module" src="pages\/app\.js"><\/script>/, "<script>APP_SCRIPT</script>");
+
+const shell = await minifyHtml(html, {
   collapseWhitespace: true,
   removeComments: true,
   removeAttributeQuotes: true,
   minifyCSS: true,
-  // Leave attribute handlers and the already minified bundle untouched
-  minifyJS: (code, inline) => (inline || code === js ? code : minifyJs(code).then((r) => r.code)),
+  minifyJS: true,
 });
 
-// The server runs offline: no script or stylesheet may come from elsewhere
-if (/<script[^>]*\ssrc=|<link[^>]*stylesheet|@import\s/i.test(page)) {
+// The server runs offline: no script or stylesheet may come from elsewhere.
+// Checked before packing, while the code is still readable
+const clear = shell + app;
+if (/<script[^>]*\ssrc=|<link[^>]*stylesheet|@import\s/i.test(clear)) {
   throw new Error("External script or stylesheet left in the page");
 }
-const remote = (page.match(/https?:\/\/[^\s"'`)<]+/g) ?? [])
-  .filter((url) => !/^https?:\/\/(www\.w3\.org|tailwindcss\.com)/.test(url));
+const remote = (clear.match(/https?:\/\/[^\s"'`)<\\]+/g) ?? [])
+  .filter((url) => !/^https?:\/\/www\.w3\.org/.test(url));
 for (const url of remote) console.warn(`warning: remote URL, unavailable offline: ${url}`);
 
-writeFileSync("out/index.html", page);
+const packer = new Packer([{ data: app, type: "js", action: "eval" }], {});
+await packer.optimize(2);
+const { firstLine, secondLine } = packer.makeDecoder();
+const packed = firstLine + secondLine;
+// Either sequence would end or confuse the inline <script>
+if (/<\/script|<!--/i.test(packed)) throw new Error("Packed script cannot be inlined");
+
+// Spliced in last: the minifier must not touch the packed bytes
+writeFileSync("out/index.html", swap(shell, /APP_SCRIPT/, packed));

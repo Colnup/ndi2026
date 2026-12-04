@@ -31,7 +31,7 @@ const SPEED = 2.35;
 const REACH = 1.7;
 
 export function mountPlay(root) {
-  root.classList.add("relative", "h-full");
+  root.classList.add("play");
 
   const stage = mountStage({ width: VIEW_W, height: VIEW_H });
 
@@ -40,15 +40,11 @@ export function mountPlay(root) {
   // Help panel under the minimap
   const panel = document.createElement("div");
   panel.id = "help";
-  panel.className =
-    "pointer-events-none absolute left-4 top-64 w-72 rounded border-2 border-amber-500 bg-zinc-950/85 px-4 py-3 text-sm";
 
   const status = document.createElement("p");
   status.id = "status";
-  status.className = "font-semibold text-amber-400";
 
   const hints = document.createElement("ul");
-  hints.className = "mt-2 space-y-1 text-zinc-300";
   for (const [key, action] of [
     ["ZQSD / flèches", "se déplacer"],
     ["Souris", "regarder"],
@@ -59,7 +55,6 @@ export function mountPlay(root) {
   ]) {
     const line = document.createElement("li");
     const name = document.createElement("span");
-    name.className = "text-amber-500";
     name.textContent = key;
     line.append(name, ` : ${action}`);
     hints.append(line);

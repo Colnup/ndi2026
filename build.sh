@@ -5,7 +5,7 @@ B=node_modules/.bin
 mkdir -p out
 node tools/atlas.mjs
 $B/esbuild pages/app.js --bundle --format=esm --outfile=out/bundle.js
-$B/tailwindcss -i tailwind.css -o out/tailwind.css --minify
+$B/esbuild style.css --minify --outfile=out/style.css
 node build.mjs
 zopfli --i100 -c out/index.html > out/index.html.gz
 { printf 'HTTP/1.1 200 OK\r\nContent-Type:text/html;charset=utf-8\r\nContent-Encoding:gzip\r\nContent-Length:%d\r\nConnection:close\r\n\r\n' "$(wc -c < out/index.html.gz)"

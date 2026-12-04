@@ -6,7 +6,6 @@ const RIGHT_BUTTON = "M128 16h16a64.07 64.07 0 0 1 64 64v40h-80Z";
 function clickIcon(button) {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("viewBox", "0 0 256 256");
-  svg.setAttribute("class", "h-10 w-10 drop-shadow-[0_0_2px_rgba(0,0,0,0.85)]");
   svg.setAttribute("aria-hidden", "true");
   const body = document.createElementNS("http://www.w3.org/2000/svg", "path");
   body.setAttribute("fill", "#3d3d3d");
@@ -23,24 +22,22 @@ function clickIcon(button) {
 export function mountStage({ width, height }) {
   const element = document.createElement("div");
   element.id = "stage";
-  element.className = "absolute inset-0 bg-black";
 
   const canvas = document.createElement("canvas");
   canvas.id = "view";
   canvas.width = width;
   canvas.height = height;
-  canvas.className = "h-full w-full";
 
   const crosshair = document.createElement("div");
-  crosshair.className =
-    "pointer-events-none absolute left-1/2 top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border border-amber-200/70";
+  crosshair.id = "crosshair";
 
   const interact = document.createElement("div");
-  interact.className = "pointer-events-none absolute left-[calc(50%+1px)] top-[calc(50%+2px)] hidden";
+  interact.id = "interact";
+  interact.className = "off";
   const leftIcon = clickIcon(LEFT_BUTTON);
   const rightIcon = clickIcon(RIGHT_BUTTON);
-  leftIcon.classList.add("hidden");
-  rightIcon.classList.add("hidden");
+  leftIcon.classList.add("off");
+  rightIcon.classList.add("off");
   interact.append(leftIcon, rightIcon);
 
   element.append(canvas, crosshair, interact);
@@ -53,9 +50,9 @@ export function mountStage({ width, height }) {
       ctx.putImageData(image, 0, 0);
     },
     setInteract(kind) {
-      interact.classList.toggle("hidden", !kind);
-      leftIcon.classList.toggle("hidden", kind !== "left");
-      rightIcon.classList.toggle("hidden", kind !== "right");
+      interact.classList.toggle("off", !kind);
+      leftIcon.classList.toggle("off", kind !== "left");
+      rightIcon.classList.toggle("off", kind !== "right");
     },
   };
 }
