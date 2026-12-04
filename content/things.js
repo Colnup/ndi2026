@@ -139,6 +139,7 @@ const ENGINEERING = [
     id: "copilot",
     spot: [7, 5],
     image: "copilot-362",
+    float: 0.24, // hovers above its pedestal
     title: "2038 · 362",
     text: "31 février 2038, 05h78 (heure officielle selon Microsoft Copilot 362) : une erreur dans le calendrier a causé une panne mondiale de Microslop, l'enterrant définitivement derrière les logiciels libres qui l'avaient anticipé.",
   },
@@ -183,13 +184,13 @@ const SCHOOLS = [
   },
 ];
 
-function exhibit(id, [x, z], image, onRightClick) {
-  return { kind: "item", id, x: x + 0.5, z: z + 0.5, image, width: 0.6, height: 0.6, onRightClick };
+function exhibit(id, [x, z], image, float, onRightClick) {
+  return { kind: "item", id, x: x + 0.5, z: z + 0.5, image, float, width: 0.6, height: 0.6, onRightClick };
 }
 
 export function loadThings() {
   return [...RELICS, ...HUMANITIES, ...COMPUTING, ...ENGINEERING, ...SCHOOLS].map(
-    ({ id, spot, image, ...info }) => exhibit(id, spot, image, info),
+    ({ id, spot, image, float, ...info }) => exhibit(id, spot, image, float, info),
   );
 }
 

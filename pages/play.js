@@ -73,11 +73,13 @@ export function mountPlay(root) {
   const textures = createTextures();
   const engine = createEngine(VIEW_W, VIEW_H);
   const things = [];
+  const floating = [];
 
   for (const thing of loadThings()) {
     const object = createSprite({ ...thing, base: thing.kind === "item" ? PEDESTAL_HEIGHT : 0 });
     things.push(object);
     engine.add(object);
+    if (thing.float) floating.push({ object, height: PEDESTAL_HEIGHT + thing.float });
     if (thing.kind === "item") engine.add(createPedestal(thing));
   }
 
@@ -234,6 +236,8 @@ export function mountPlay(root) {
   }
 
   function draw() {
+    const swing = Math.sin(performance.now() / 500) * 0.05;
+    for (const { object, height } of floating) object.base = height + swing;
     stage.present(engine.render(world, cam, textures));
     minimap.draw(world, cam, seen);
     dpad.set(input.pad());
