@@ -1,0 +1,8 @@
+# docker compose up, then open http://localhost:8080
+services:
+  musee:
+    image: ndi2026
+    build: .
+    platform: linux/amd64 # the server is x86-64 assembly
+    ports:
+      - "8080:80"
