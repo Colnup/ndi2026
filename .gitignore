@@ -2,3 +2,4 @@ node_modules/
 out/
 response.bin
 server
+dist/
