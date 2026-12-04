@@ -18,15 +18,10 @@ const SPOTS = [
   [22, 5],
   [2, 6],
   [6, 6],
-  [16, 18],
-  [23, 18],
   [5, 19],
   [9, 19],
-  [20, 21],
   [5, 23],
   [9, 23],
-  [16, 23],
-  [25, 24],
 ];
 
 // Temporary exhibition "reliques d'internet", in the blue room
@@ -70,6 +65,38 @@ const RELICS = [
   },
 ];
 
+// "Humanités", in the grey room
+const HUMANITIES = [
+  {
+    id: "toupie",
+    spot: [17, 19],
+    image: "spinning-top",
+    title: "La toupie d'Inception",
+    text: "Le totem de Cobb dans le film de Christopher Nolan (2010). Tant qu'elle tourne sans tomber, vous rêvez encore.",
+  },
+  {
+    id: "casque",
+    spot: [23, 19],
+    image: "vinyl",
+    title: "Casque jaune de Daft Punk",
+    text: "Le duo français a fait du casque son visage.\nAlbum : Random Access Memories (RAM), 2013.",
+  },
+  {
+    id: "buste",
+    spot: [17, 23],
+    image: "marble-bust",
+    title: "Buste de Rémi Synave",
+    text: "Marbre. Il célèbre l'avènement d'un grand philosophe : dans les années 2040, au soir de sa vie, Rémi Synave livra une pensée qui fit école.",
+  },
+  {
+    id: "sabre",
+    spot: [23, 23],
+    image: "clapperboard",
+    title: "Sabre laser",
+    text: "Tiré de « Star Wars 14 : Le retour de Palpatine 2 ; il était toujours pas mort ».",
+  },
+];
+
 function exhibit(id, [x, z], image, onRightClick) {
   return { kind: "item", id, x: x + 0.5, z: z + 0.5, image, width: 0.6, height: 0.6, onRightClick };
 }
@@ -80,8 +107,8 @@ export function loadThings() {
     const [image, title] = EXHIBITS[index % EXHIBITS.length];
     return exhibit(`item-${index + 1}`, spot, image, { title, text: "Description provisoire." });
   });
-  const relics = RELICS.map(({ id, spot, image, ...info }) => exhibit(id, spot, image, info));
-  return [...permanent, ...relics];
+  const themed = [...RELICS, ...HUMANITIES].map(({ id, spot, image, ...info }) => exhibit(id, spot, image, info));
+  return [...permanent, ...themed];
 }
 
 // On the wall at the end of the corridor from the spawn, facing south
