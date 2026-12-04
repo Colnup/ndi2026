@@ -1,6 +1,6 @@
 import { loadAtlas } from "../content/image.js";
 import { loadMap } from "../content/map.js";
-import { loadThings } from "../content/things.js";
+import { loadSigns, loadThings } from "../content/things.js";
 import { createTextures } from "../content/textures.js";
 import { mountDpad } from "../components/dpad.js";
 import { mountMinimap } from "../components/minimap.js";
@@ -65,6 +65,11 @@ export function mountPlay(root) {
     if (thing.kind === "item") engine.add(createPedestal(thing));
   }
 
+  for (const sign of loadSigns()) {
+    things.push(sign);
+    engine.add(sign);
+  }
+
   let icons = {};
   loadAtlas()
     .then((atlas) => {
@@ -81,9 +86,12 @@ export function mountPlay(root) {
   const visited = new Set();
   registry.draw(catalog, visited);
 
-  let cam = spawn();
+  const cam = createCamera(
+    world.start.x + 0.5,
+    world.start.z + 0.5,
+    initialYaw(world.grid, world.start),
+  );
   let playing = false;
-  let won = false;
   let captured = false;
 
   markSeen();
@@ -106,7 +114,7 @@ export function mountPlay(root) {
   document.addEventListener("pointerlockchange", () => {
     const locked = document.pointerLockElement === stage.canvas;
     if (locked) captured = true;
-    else if (captured && playing && !won) {
+    else if (captured && playing) {
       playing = false;
       overlay.show("Pause", "Le musée attend.", "Reprendre");
     }
@@ -119,23 +127,7 @@ export function mountPlay(root) {
 
   return { begin };
 
-  function spawn() {
-    return createCamera(
-      world.start.x + 0.5,
-      world.start.z + 0.5,
-      initialYaw(world.grid, world.start),
-    );
-  }
-
   function begin() {
-    if (won) {
-      cam = spawn();
-      for (const row of seen) row.fill(false);
-      visited.clear();
-      registry.draw(catalog, visited);
-      won = false;
-      markSeen();
-    }
     playing = true;
     overlay.hide();
     stage.canvas.requestPointerLock();
@@ -175,24 +167,20 @@ export function mountPlay(root) {
       cam.z = next.z;
       markSeen();
     }
-
-    const exit = world.exit;
-    const dx = cam.x - (exit.x + 0.5);
-    const dz = cam.z - (exit.z + 0.5);
-    if (dx * dx + dz * dz < 0.35 * 0.35) {
-      won = true;
-      playing = false;
-      document.exitPointerLock();
-      overlay.show("Sortie", "La dernière salle s’ouvre.", "Rejouer");
-      status.textContent = "Sortie trouvée";
-    }
   }
 
   function aimDist(cast) {
     return Math.min(REACH, cast?.dist ?? REACH);
   }
 
+  function aimed() {
+    const facing = basis(cam.yaw);
+    const cast = raycastGrid(world.grid, cam.x, cam.z, facing.fx, facing.fz);
+    return aimSprite(things, cam, aimDist(cast));
+  }
+
   function editAimed() {
+    if (aimed()?.kind === "sign") return readAimed();
     const facing = basis(cam.yaw);
     const cast = raycastGrid(world.grid, cam.x, cam.z, facing.fx, facing.fz, REACH);
     if (!cast?.hit || !clearWall(world.grid, cast.hit.x, cast.hit.z)) return;
@@ -200,9 +188,7 @@ export function mountPlay(root) {
   }
 
   function readAimed() {
-    const facing = basis(cam.yaw);
-    const cast = raycastGrid(world.grid, cam.x, cam.z, facing.fx, facing.fz);
-    const item = aimSprite(things, cam, aimDist(cast));
+    const item = aimed();
     if (!item?.onRightClick) return;
     if (item.id) {
       visited.add(item.id);
@@ -227,8 +213,8 @@ export function mountPlay(root) {
     const cast = playing ? raycastGrid(world.grid, cam.x, cam.z, facing.fx, facing.fz) : null;
     const item = playing ? aimSprite(things, cam, aimDist(cast)) : null;
     const cell = cast?.hit && cast.dist <= REACH ? world.grid[cast.hit.z]?.[cast.hit.x] : null;
-    stage.setInteract(item ? "right" : cell?.breakable ? "left" : null);
-    if (!won) status.textContent = playing ? "Traverse le musée jusqu’à la case dorée" : "En attente";
+    stage.setInteract(item ? (item.kind === "sign" ? "left" : "right") : cell?.breakable ? "left" : null);
+    status.textContent = playing ? "Visite le musée" : "En attente";
   }
 }
 

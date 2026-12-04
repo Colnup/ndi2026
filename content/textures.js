@@ -125,15 +125,18 @@ function ceiling() {
   });
 }
 
-function exitTile() {
+// Double arrow. The panel is twice as wide as high, hence the halved rows.
+function sign() {
   return makeTexture((set, size) => {
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) {
-        const edge = x < 3 || y < 3 || x > size - 4 || y > size - 4;
-        const cross = Math.abs(x - y) < 3 || Math.abs(x + y - size) < 3;
-        if (edge) set(x, y, 120, 84, 20);
-        else if (cross) set(x, y, 255, 214, 90);
-        else set(x, y, 214, 160, 40);
+        const edge = x < 2 || y < 4 || x > size - 3 || y > size - 5;
+        const dy = Math.abs(y - (size - 1) / 2) / 2;
+        const tip = Math.min(x, size - 1 - x) - 6;
+        const head = tip >= 0 && tip < 14 && dy <= tip;
+        const shaft = tip >= 14 && dy <= 4;
+        if (edge || head || shaft) set(x, y, 40, 30, 20);
+        else set(x, y, 244, 232, 200);
       }
     }
   });
@@ -165,7 +168,7 @@ export function createTextures() {
     column: column(),
     plinth: plinth(),
     ceiling: ceiling(),
-    exit: exitTile(),
+    sign: sign(),
     barrel: barrel(),
   };
 }

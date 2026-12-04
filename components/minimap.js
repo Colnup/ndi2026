@@ -19,7 +19,6 @@ export function mountMinimap() {
         for (let x = 0; x < width; x++) {
           const cell = grid[z][x];
           if (cell.solid) ctx.fillStyle = "#18181b";
-          else if (cell.kind === "exit" && seen[z][x]) ctx.fillStyle = "#f59e0b";
           else if (seen[z][x]) ctx.fillStyle = "#52525b";
           else ctx.fillStyle = "#27272a";
           ctx.fillRect(Math.floor(x * size), Math.floor(z * size), Math.ceil(size), Math.ceil(size));

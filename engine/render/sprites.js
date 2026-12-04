@@ -1,6 +1,7 @@
 import { basis, toCamera } from "../camera.js";
 import { mixPixel } from "./color.js";
 import { drawPedestal } from "./pedestal.js";
+import { drawSign } from "./sign.js";
 
 const NEAR = 0.05;
 const FOG_R = 28;
@@ -57,6 +58,11 @@ export function rasterSprites(objects, cam, textures, view) {
   for (let i = 0; i < objects.length; i++) {
     const object = objects[i];
     const rel = toCamera(object.x, object.z, cam, b);
+    // A wall panel can be partly visible with its centre behind the camera
+    if (object.kind === "sign") {
+      visible.push({ kind: "sign", cz: rel.cz, object });
+      continue;
+    }
     if (rel.cz < NEAR) continue;
     if (object.kind === "pedestal") {
       visible.push({ kind: "pedestal", cz: rel.cz, object });
@@ -79,6 +85,7 @@ export function rasterSprites(objects, cam, textures, view) {
   for (let i = 0; i < visible.length; i++) {
     const entry = visible[i];
     if (entry.kind === "pedestal") drawPedestal(entry.object, cam, textures, view);
+    else if (entry.kind === "sign") drawSign(entry.object, cam, textures, view);
     else drawBillboard(entry, view);
   }
 }

@@ -48,3 +48,19 @@ export function loadThings() {
     };
   });
 }
+
+// On the wall at the end of the corridor from the spawn, facing south
+export function loadSigns() {
+  return [
+    {
+      kind: "sign",
+      x: 33.5,
+      z: 23.01,
+      width: 0.9,
+      onRightClick: {
+        title: "Orientation",
+        text: "Expo permanente à gauche, univers des 40 dernières années.\nÀ droite expo temporaire \"reliques d'internet\"",
+      },
+    },
+  ];
+}

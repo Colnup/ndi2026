@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { loadMap } from "../content/map.js";
-import { loadThings } from "../content/things.js";
+import { loadSigns, loadThings } from "../content/things.js";
 import { OFFSETS } from "../content/atlas.generated.js";
 import { basis, createCamera, toCamera } from "../engine/camera.js";
 import { blocked, move } from "../engine/collision.js";
@@ -40,7 +40,11 @@ function reachable(grid, start, exit) {
   return false;
 }
 
-assert.equal(reachable(map.grid, map.start, map.exit), true);
+assert.deepEqual(map.start, { x: 33, z: 30 });
+const [panel] = loadSigns();
+// The panel hangs on a wall, in front of a reachable cell
+assert.equal(map.grid[22][33].solid, true);
+assert.equal(reachable(map.grid, map.start, { x: Math.floor(panel.x), z: Math.floor(panel.z) }), true);
 
 const things = loadThings();
 assert.equal(things.length, 20);
@@ -85,7 +89,6 @@ const textures = {
   column: flat(pack(160, 156, 148)),
   floor: flat(pack(40, 90, 40)),
   ceiling: flat(pack(40, 40, 90)),
-  exit: flat(pack(220, 180, 40)),
 };
 
 renderFrame(world, cam, textures, view);
@@ -147,7 +150,7 @@ const room = loadMap([
   "#S....#",
   "#.PP..#",
   "#...C.#",
-  "#....E#",
+  "#.....#",
   "#######",
 ]);
 const roomWorld = buildWorld(room);
@@ -201,4 +204,13 @@ assert.ok(toCamera(-1, 1, createCamera(0, 0, 0), basis(0)).cx > 0);
 // Facing east, south is on the right
 assert.ok(toCamera(1, 1, createCamera(0, 0, Math.PI / 2), basis(Math.PI / 2)).cx > 0);
 
-console.log(`ok — ${world.faces.length} faces, départ (${map.start.x},${map.start.z}), sortie (${map.exit.x},${map.exit.z})`);
+// The panel shows up when looking north from the spawn
+textures.sign = flat(pack(0, 255, 0));
+const north = createCamera(map.start.x + 0.5, map.start.z + 0.5, Math.PI);
+const museum = buildWorld(loadMap());
+renderFrame(museum, north, textures, view);
+const noPanel = view.buf.slice();
+renderFrame(museum, north, textures, view, loadSigns());
+assert.ok(differ(noPanel, view.buf) > 0);
+
+console.log(`ok — ${world.faces.length} faces, départ (${map.start.x},${map.start.z})`);

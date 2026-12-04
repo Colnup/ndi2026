@@ -5,7 +5,7 @@ const WALLPAPERS = {
   O: [255, 127, 39], // orange
   A: [127, 127, 127], // grey
   B: [63, 72, 204], // blue
-  Y: [255, 201, 14], // yellow, around the exit
+  Y: [255, 201, 14], // yellow, spawn room
   K: [48, 48, 54], // black, lifted so that the texture stays visible
 };
 
@@ -21,7 +21,7 @@ const BREAKABLE = new Set(["plank"]);
 
 const LEVEL = `
 MMMMMMMMMMKKKKKGGGGGGGGGGG####################
-MS.......................G####################
+M........................G####################
 M........MKKKKKG.........G####################
 M........M#####G.........G####################
 M........M#####G.........G####################
@@ -50,7 +50,7 @@ MMMK.KMMMKKKKKKKKK.K##########################
 ################################K.K###########
 ################################K.K###########
 ################################Y.Y###########
-################################YEY###########
+################################YSY###########
 ################################YYY###########
 `
   .trim()
@@ -62,7 +62,6 @@ function decode(ch) {
     return { solid: true, texture, breakable: BREAKABLE.has(texture), tint: WALLPAPERS[ch] ?? null };
   }
   if (ch === "S") return { solid: false, kind: "start" };
-  if (ch === "E") return { solid: false, kind: "exit" };
   if (ch === ".") return { solid: false };
   throw new Error(`Caractère de carte inconnu : ${ch}`);
 }
@@ -77,13 +76,11 @@ export function loadMap(lines = LEVEL) {
   });
 
   let start = null;
-  let exit = null;
   for (let z = 0; z < grid.length; z++) {
     for (let x = 0; x < width; x++) {
       if (grid[z][x].kind === "start") start = { x, z };
-      if (grid[z][x].kind === "exit") exit = { x, z };
     }
   }
-  if (!start || !exit) throw new Error("La carte doit contenir S et E");
-  return { grid, width, height: grid.length, start, exit };
+  if (!start) throw new Error("La carte doit contenir S");
+  return { grid, width, height: grid.length, start };
 }

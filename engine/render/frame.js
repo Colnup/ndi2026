@@ -31,6 +31,6 @@ export function renderFrame(world, cam, textures, renderer, objects) {
     const projected = projectFace(world.faces[i], cam, renderer);
     if (projected) rasterWall(projected, textures, renderer);
   }
-  drawCeilingAndFloor(world, cam, textures, renderer);
+  drawCeilingAndFloor(cam, textures, renderer);
   rasterSprites(objects, cam, textures, renderer);
 }

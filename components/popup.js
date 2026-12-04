@@ -15,7 +15,7 @@ export function mountPopup(parent) {
   title.className = "mt-4 text-2xl font-semibold";
 
   const text = document.createElement("p");
-  text.className = "mt-3 leading-relaxed text-zinc-300";
+  text.className = "mt-3 whitespace-pre-line leading-relaxed text-zinc-300";
 
   const button = document.createElement("button");
   button.type = "button";
