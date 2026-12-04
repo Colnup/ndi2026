@@ -139,7 +139,7 @@ const ENGINEERING = [
     id: "copilot",
     spot: [7, 5],
     image: "copilot-362",
-    float: 0.24, // hovers above its pedestal
+    float: 0.24, // raised above its pedestal
     title: "2038 · 362",
     text: "31 février 2038, 05h78 (heure officielle selon Microsoft Copilot 362) : une erreur dans le calendrier a causé une panne mondiale de Microslop, l'enterrant définitivement derrière les logiciels libres qui l'avaient anticipé.",
   },
