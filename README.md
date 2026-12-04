@@ -17,7 +17,11 @@ Sans Compose :
 ```sh
 docker build -t ndi2026 .
 docker run --rm -p 8080:80 ndi2026
+# OU
+docker run --rm -p 8080:80 colnup/ndi2026
 ```
+
+Note : afin de minimiser la taille de l'image, la commande run ne produira aucune sortie terminal.
 
 ## Visiter
 
