@@ -55,7 +55,7 @@ for (const thing of things) assert.ok(OFFSETS[thing.image], `sprite absent de lâ
 const cellOf = (thing) => ({ x: Math.floor(thing.x), z: Math.floor(thing.z) });
 const inSecretRoom = (thing) => thing.x < 13 && thing.z > 12;
 assert.equal(map.grid[11][4].breakable, true);
-assert.equal(things.filter(inSecretRoom).length, 4);
+assert.equal(things.filter(inSecretRoom).length, 3);
 for (const thing of things) assert.equal(reachable(map.grid, map.start, cellOf(thing)), !inSecretRoom(thing), thing.id);
 const opened = loadMap();
 assert.equal(clearWall(opened.grid, 4, 11), true);

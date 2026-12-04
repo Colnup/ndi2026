@@ -1,20 +1,4 @@
-// Sprite names are the file names in assets/, without the size suffix
-// Permanent collection: placeholders repeating over their spots
-const EXHIBITS = [
-  ["golden-goblet", "Calice"],
-  ["longsword", "Épée"],
-  ["red-gift-box-with-gold-bow", "Cadeau"],
-  ["tiktok", "TikTok"],
-  ["wooden-treasure-chest", "Coffre"],
-];
-
-// Map cells [x, z]
-const SPOTS = [
-  [5, 19],
-  [9, 19],
-  [5, 23],
-  [9, 23],
-];
+// Cells are map [x, z]. Image names are the files in assets/, without the size suffix
 
 // Temporary exhibition "reliques d'internet", in the blue room
 const RELICS = [
@@ -151,20 +135,48 @@ const ENGINEERING = [
     title: "Bras robot bionique",
     text: "Il prolonge le geste humain : des capteurs lisent l'activité des muscles, des moteurs exécutent le mouvement.",
   },
+  {
+    id: "copilot",
+    spot: [4, 4],
+    image: "copilot-362",
+    title: "362",
+    text: "31 février 2038, 05h78 (heure officielle selon Microsoft Copilot 362) : une erreur dans le calendrier a causé une panne mondiale de Microslop, l'enterrant définitivement derrière les logiciels libres qui l'avaient anticipé.",
+  },
+];
+
+// Easter egg: our schools, in the orange room behind the planks
+const SCHOOLS = [
+  {
+    id: "iut",
+    spot: [5, 19],
+    image: "logo-iut",
+    title: "IUT",
+    text: "L'appellation IUT a été abolie pour l'Association des Bureaux Universitaires sécurisés étudiants (ABUSE).",
+  },
+  {
+    id: "ulco",
+    spot: [9, 19],
+    image: "logo-ulco",
+    title: "ULCO",
+    text: "Université du Littoral Côte d'Opale. Face à la mer, on y compile contre vents et marées.",
+  },
+  {
+    id: "ensibs",
+    spot: [7, 23],
+    image: "logo-ensibs",
+    title: "ENSIBS",
+    text: "L'école d'ingénieurs de l'Université Bretagne Sud. Ici, aucun bug ne résiste à la pluie bretonne.",
+  },
 ];
 
 function exhibit(id, [x, z], image, onRightClick) {
   return { kind: "item", id, x: x + 0.5, z: z + 0.5, image, width: 0.6, height: 0.6, onRightClick };
 }
 
-// Permanent exhibits repeat until each one gets its final object
 export function loadThings() {
-  const permanent = SPOTS.map((spot, index) => {
-    const [image, title] = EXHIBITS[index % EXHIBITS.length];
-    return exhibit(`item-${index + 1}`, spot, image, { title, text: "Description provisoire." });
-  });
-  const themed = [...RELICS, ...HUMANITIES, ...COMPUTING, ...ENGINEERING].map(({ id, spot, image, ...info }) => exhibit(id, spot, image, info));
-  return [...permanent, ...themed];
+  return [...RELICS, ...HUMANITIES, ...COMPUTING, ...ENGINEERING, ...SCHOOLS].map(
+    ({ id, spot, image, ...info }) => exhibit(id, spot, image, info),
+  );
 }
 
 // On the wall at the end of the corridor from the spawn, facing south
